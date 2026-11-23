@@ -171,4 +171,116 @@ export const PRESENTATION_LAYOUTS: readonly Layout[] = [
       ]),
     ],
   },
+  {
+    id: 'deck-three-cards',
+    label: '카드 세 장',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['midnight', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('본문', t.palette.bg, [
+        display(t, '세 가지 축', { x: t.u(16), y: t.u(13), width: t.u(100), height: t.u(12) }, t.u(7.2)),
+        ...[
+          { title: '빠르게', note: '시작까지 걸리는 시간을 줄인다' },
+          { title: '일정하게', note: '누가 만들어도 같은 수준이 나온다' },
+          { title: '멀리', note: '한 번 만든 것을 계속 쓴다' },
+        ].flatMap((card, index) => {
+          const x = t.u(16 + index * 53);
+          const highlight = index === 2;
+          return [
+            panel(t, { x, y: t.u(34), width: t.u(47), height: t.u(50) }, t.u(2), highlight ? t.palette.accent : t.palette.surface),
+            label(t, card.title, { x: x + t.u(6), y: t.u(42), width: t.u(35), height: t.u(9) }, t.u(5), {
+              ...(highlight ? { color: t.palette.onAccent } : {}),
+            }),
+            body(t, card.note, { x: x + t.u(6), y: t.u(54), width: t.u(35), height: t.u(22) }, t.u(3.2), {
+              ...(highlight ? { color: t.palette.onAccent } : {}),
+            }),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-process',
+    label: '진행 단계',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['sunset', 'sans'], ['mono', 'serif']],
+    build: (t) => [
+      page('과정', t.palette.bg, [
+        display(t, '어떻게 진행하나', { x: t.u(16), y: t.u(13), width: t.u(110), height: t.u(12) }, t.u(7.2)),
+        ...['듣기', '만들기', '보여주기', '고치기'].flatMap((step, index) => {
+          const x = t.u(16 + index * 40);
+          return [
+            display(t, `0${index + 1}`, { x, y: t.u(36), width: t.u(34), height: t.u(14) }, t.u(10), { color: t.palette.accentSoft }),
+            label(t, step, { x, y: t.u(52), width: t.u(34), height: t.u(9) }, t.u(4.6)),
+            body(t, '한 줄 설명', { x, y: t.u(63), width: t.u(34), height: t.u(8) }, t.u(3)),
+            ...(index < 3 ? [bar(t, { x: x + t.u(34), y: t.u(42), width: t.u(4), height: t.u(0.8) })] : []),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-team',
+    label: '팀 소개',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['mint', 'serif'], ['midnight', 'sans']],
+    build: (t) => [
+      page('팀', t.palette.bg, [
+        display(t, '함께 만드는 사람들', { x: t.u(16), y: t.u(13), width: t.u(120), height: t.u(12) }, t.u(7.2)),
+        ...[
+          { name: '김하늘', role: '대표 · 디자인' },
+          { name: '이도윤', role: '엔지니어링' },
+          { name: '박서진', role: '그로스' },
+          { name: '최은우', role: '운영' },
+        ].flatMap((person, index) => {
+          const x = t.u(16 + index * 40);
+          return [
+            createShape('ellipse', { x, y: t.u(36), width: t.u(24), height: t.u(24) }, {
+              fill: { kind: 'solid', color: t.palette.accentSoft },
+              name: '사진 자리',
+            }),
+            label(t, person.name, { x, y: t.u(64), width: t.u(24), height: t.u(8) }, t.u(4), { align: 'center' }),
+            body(t, person.role, { x, y: t.u(73), width: t.u(24), height: t.u(7) }, t.u(2.8), { align: 'center' }),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-before-after',
+    label: '전과 후',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['paper', 'sans'], ['sunset', 'serif']],
+    build: (t) => [
+      page('결과', t.palette.bg, [
+        display(t, '무엇이 달라졌나', { x: t.u(16), y: t.u(13), width: t.u(110), height: t.u(12) }, t.u(7.2)),
+        panel(t, { x: t.u(16), y: t.u(34), width: t.u(68), height: t.u(50) }, t.u(2)),
+        eyebrow(t, 'before', { x: t.u(23), y: t.u(41), width: t.u(50), height: t.u(7) }, t.u(3), { color: t.palette.inkSoft }),
+        display(t, '3시간', { x: t.u(23), y: t.u(52), width: t.u(54), height: t.u(14) }, t.u(10), { color: t.palette.inkSoft }),
+        body(t, '포스터 한 장을 만드는 데', { x: t.u(23), y: t.u(70), width: t.u(54), height: t.u(8) }, t.u(3.2)),
+        panel(t, { x: t.u(104), y: t.u(34), width: t.u(68), height: t.u(50) }, t.u(2), t.palette.accent),
+        eyebrow(t, 'after', { x: t.u(111), y: t.u(41), width: t.u(50), height: t.u(7) }, t.u(3), { color: t.palette.onAccent }),
+        display(t, '25분', { x: t.u(111), y: t.u(52), width: t.u(54), height: t.u(14) }, t.u(10), { color: t.palette.onAccent }),
+        body(t, '템플릿에서 시작했을 때', { x: t.u(111), y: t.u(70), width: t.u(54), height: t.u(8) }, t.u(3.2), { color: t.palette.onAccent }),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-question',
+    label: '질문 한 줄',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['mono', 'sans'], ['mint', 'serif']],
+    build: (t) => [
+      page('질문', t.palette.bg, [
+        eyebrow(t, '생각해 볼 것', { x: t.u(16), y: t.u(28), width: t.u(100), height: t.u(8) }, t.u(3)),
+        display(t, '우리가 정말\n풀려는 문제는 무엇인가?', { x: t.u(16), y: t.u(40), width: t.u(150), height: t.u(34) }, t.u(10)),
+        bar(t, { x: t.u(16), y: t.u(80), width: t.u(20), height: t.u(1) }),
+      ]),
+    ],
+  },
 ];

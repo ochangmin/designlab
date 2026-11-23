@@ -197,4 +197,119 @@ export const PRINT_LAYOUTS: readonly Layout[] = [
       ]),
     ],
   },
+  {
+    id: 'print-stamp-card',
+    label: '적립 카드',
+    category: '인쇄',
+    ...CARD,
+    themes: [['midnight', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('적립', t.palette.bg, [
+        display(t, '도장 10개면 한 잔', { x: t.u(8), y: t.u(12), width: t.u(120), height: t.u(14) }, t.u(7)),
+        ...[0, 1, 2, 3, 4].flatMap((column) =>
+          [0, 1].map((row) =>
+            createShape('ellipse', { x: t.u(10 + column * 22), y: t.u(38 + row * 26), width: t.u(16), height: t.u(16) }, {
+              fill: { kind: 'none' },
+              stroke: { color: t.palette.accent, width: Math.max(2, t.u(0.6)), dash: 0 },
+              name: '도장 자리',
+            }),
+          ),
+        ),
+        body(t, '유효기간 6개월', { x: t.u(8), y: t.u(92), width: t.u(120), height: t.u(8) }, t.u(2.6)),
+      ]),
+    ],
+  },
+  {
+    id: 'print-resume',
+    label: '이력서',
+    category: '인쇄',
+    ...A4,
+    themes: [['mono', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('이력서', t.palette.bg, [
+        display(t, '홍길동', { x: t.u(12), y: t.u(12), width: t.u(70), height: t.u(12) }, t.u(8)),
+        body(t, '프로덕트 디자이너 · hong@example.kr · 010-1234-5678', { x: t.u(12), y: t.u(26), width: t.u(76), height: t.u(8) }, t.u(2.4)),
+        rule(t, { x: t.u(12), y: t.u(36), width: t.u(76), height: t.u(0.25) }),
+        eyebrow(t, '경력', { x: t.u(12), y: t.u(42), width: t.u(60), height: t.u(5) }, t.u(2.6)),
+        ...[
+          { role: '스튜디오랩 · 프로덕트 디자이너', years: '2023 — 현재' },
+          { role: '디자인하우스 · 그래픽 디자이너', years: '2020 — 2023' },
+        ].flatMap((item, index) => {
+          const y = t.u(50 + index * 16);
+          return [
+            label(t, item.role, { x: t.u(12), y, width: t.u(56), height: t.u(6) }, t.u(3.2)),
+            body(t, item.years, { x: t.u(68), y, width: t.u(20), height: t.u(6) }, t.u(2.4), { align: 'right' }),
+            body(t, '맡은 일과 결과를 한두 줄로 적습니다.', { x: t.u(12), y: y + t.u(6), width: t.u(70), height: t.u(6) }, t.u(2.4)),
+          ];
+        }),
+        eyebrow(t, '학력', { x: t.u(12), y: t.u(88), width: t.u(60), height: t.u(5) }, t.u(2.6)),
+        body(t, '○○대학교 시각디자인과 졸업 · 2020', { x: t.u(12), y: t.u(96), width: t.u(76), height: t.u(6) }, t.u(2.6)),
+        eyebrow(t, '기술', { x: t.u(12), y: t.u(108), width: t.u(60), height: t.u(5) }, t.u(2.6)),
+        body(t, '브랜드 아이덴티티 · 편집 디자인 · 프로토타이핑', { x: t.u(12), y: t.u(116), width: t.u(76), height: t.u(6) }, t.u(2.6)),
+      ]),
+    ],
+  },
+  {
+    id: 'print-programme',
+    label: '순서지',
+    category: '인쇄',
+    ...POSTER,
+    themes: [['mint', 'serif'], ['midnight', 'sans']],
+    build: (t) => [
+      page('순서', t.palette.bg, [
+        eyebrow(t, 'programme', { x: t.u(9), y: t.u(14), width: t.u(82), height: t.u(5) }, t.u(2.6), { align: 'center' }),
+        display(t, '오늘의 순서', { x: t.u(9), y: t.u(22), width: t.u(82), height: t.u(16) }, t.u(10), { align: 'center' }),
+        rule(t, { x: t.u(38), y: t.u(44), width: t.u(24), height: t.u(0.3) }),
+        ...[
+          { time: '14:00', item: '여는 말' },
+          { time: '14:20', item: '첫 번째 발표' },
+          { time: '15:10', item: '쉬는 시간' },
+          { time: '15:30', item: '두 번째 발표' },
+          { time: '16:20', item: '질문과 답' },
+          { time: '17:00', item: '마무리' },
+        ].flatMap((row, index) => {
+          const y = t.u(54 + index * 12);
+          return [
+            body(t, row.time, { x: t.u(14), y, width: t.u(20), height: t.u(7) }, t.u(3)),
+            label(t, row.item, { x: t.u(38), y, width: t.u(48), height: t.u(7) }, t.u(3.2)),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'print-tag',
+    label: '상품 태그',
+    category: '인쇄',
+    ...CARD,
+    themes: [['sunset', 'sans'], ['mono', 'serif']],
+    build: (t) => [
+      page('태그', t.palette.bg, [
+        createShape('ellipse', { x: t.u(80), y: t.u(10), width: t.u(10), height: t.u(10) }, {
+          fill: { kind: 'none' },
+          stroke: { color: t.palette.accent, width: Math.max(2, t.u(0.6)), dash: 0 },
+          name: '구멍',
+        }),
+        display(t, '핸드메이드', { x: t.u(10), y: t.u(28), width: t.u(110), height: t.u(16) }, t.u(9)),
+        rule(t, { x: t.u(10), y: t.u(50), width: t.u(60), height: t.u(0.4) }),
+        body(t, '면 100% · 찬물 손세탁\nMADE IN KOREA', { x: t.u(10), y: t.u(58), width: t.u(110), height: t.u(16) }, t.u(3)),
+        label(t, '₩38,000', { x: t.u(10), y: t.u(80), width: t.u(80), height: t.u(10) }, t.u(5), { color: t.palette.accent }),
+      ]),
+    ],
+  },
+  {
+    id: 'print-photo-poster',
+    label: '사진 포스터',
+    category: '인쇄',
+    ...POSTER,
+    themes: [['paper', 'sans'], ['midnight', 'serif']],
+    build: (t) => [
+      page('포스터', t.palette.bg, [
+        panel(t, { x: t.u(9), y: t.u(9), width: t.u(82), height: t.u(82) }, t.u(1), t.palette.accentSoft),
+        body(t, '사진을 여기에', { x: t.u(9), y: t.u(48), width: t.u(82), height: t.u(8) }, t.u(3), { align: 'center' }),
+        display(t, '여름의 기록', { x: t.u(9), y: t.u(98), width: t.u(82), height: t.u(16) }, t.u(11)),
+        body(t, '2026년 7월 · 제주', { x: t.u(9), y: t.u(118), width: t.u(82), height: t.u(8) }, t.u(3.2)),
+      ]),
+    ],
+  },
 ];

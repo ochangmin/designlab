@@ -179,4 +179,103 @@ export const MARKETING_LAYOUTS: readonly Layout[] = [
       ]),
     ],
   },
+  {
+    id: 'mkt-pricing',
+    label: '요금제 세 가지',
+    category: '마케팅',
+    ...OG_CARD,
+    themes: [['midnight', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('카드', t.palette.bg, [
+        display(t, '요금 안내', { x: t.u(10), y: t.u(10), width: t.u(120), height: t.u(14) }, t.u(8)),
+        ...[
+          { name: '무료', price: '0', note: '개인 사용' },
+          { name: '프로', price: '9,900', note: '팀 3명까지' },
+          { name: '비즈니스', price: '29,000', note: '무제한' },
+        ].flatMap((tier, index) => {
+          const x = t.u(10 + index * 60);
+          const highlight = index === 1;
+          return [
+            panel(t, { x, y: t.u(32), width: t.u(54), height: t.u(56) }, t.u(3), highlight ? t.palette.accent : t.palette.surface),
+            label(t, tier.name, { x: x + t.u(6), y: t.u(39), width: t.u(42), height: t.u(8) }, t.u(4.4), {
+              ...(highlight ? { color: t.palette.onAccent } : {}),
+            }),
+            display(t, tier.price, { x: x + t.u(6), y: t.u(50), width: t.u(42), height: t.u(14) }, t.u(8), {
+              ...(highlight ? { color: t.palette.onAccent } : {}),
+            }),
+            body(t, tier.note, { x: x + t.u(6), y: t.u(68), width: t.u(42), height: t.u(8) }, t.u(3.2), {
+              ...(highlight ? { color: t.palette.onAccent } : {}),
+            }),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-logos',
+    label: '고객사',
+    category: '마케팅',
+    ...BANNER,
+    themes: [['sunset', 'sans'], ['mono', 'serif']],
+    build: (t) => [
+      page('배너', t.palette.bg, [
+        eyebrow(t, '함께하는 곳', { x: t.u(16), y: t.u(20), width: t.u(120), height: t.u(10) }, t.u(4.6), { align: 'center' }),
+        display(t, '이미 쓰고 있습니다', { x: t.u(16), y: t.u(32), width: t.u(288), height: t.u(18) }, t.u(9), { align: 'center' }),
+        ...[0, 1, 2, 3, 4].map((index) =>
+          panel(t, { x: t.u(32 + index * 52), y: t.u(62), width: t.u(40), height: t.u(20) }, t.u(2), t.palette.accentSoft),
+        ),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-faq',
+    label: '자주 묻는 질문',
+    category: '마케팅',
+    ...OG_CARD,
+    themes: [['mint', 'serif'], ['midnight', 'sans']],
+    build: (t) => [
+      page('카드', t.palette.bg, [
+        display(t, '자주 묻는 질문', { x: t.u(10), y: t.u(12), width: t.u(140), height: t.u(14) }, t.u(8)),
+        bar(t, { x: t.u(10), y: t.u(32), width: t.u(14), height: t.u(1.2) }),
+        ...['설치가 필요한가요?', '팀으로 쓸 수 있나요?', '인쇄 파일도 나오나요?'].flatMap((question, index) => {
+          const y = t.u(42 + index * 16);
+          return [
+            label(t, `Q. ${question}`, { x: t.u(10), y, width: t.u(170), height: t.u(8) }, t.u(4.2)),
+            body(t, '짧은 답을 한 줄로 적으세요.', { x: t.u(10), y: y + t.u(8), width: t.u(170), height: t.u(7) }, t.u(3.2)),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-app-card',
+    label: '앱 소개',
+    category: '마케팅',
+    ...OG_CARD,
+    themes: [['paper', 'sans'], ['sunset', 'serif']],
+    build: (t) => [
+      page('카드', t.palette.bg, [
+        panel(t, { x: t.u(128), y: t.u(12), width: t.u(52), height: t.u(80) }, t.u(6), t.palette.accentSoft),
+        panel(t, { x: t.u(134), y: t.u(20), width: t.u(40), height: t.u(64) }, t.u(3), t.palette.surface),
+        display(t, '손안에서\n바로 만들기', { x: t.u(12), y: t.u(26), width: t.u(104), height: t.u(34) }, t.u(10)),
+        body(t, '모바일에서도 같은 문서를 이어서 편집합니다.', { x: t.u(12), y: t.u(64), width: t.u(100), height: t.u(14) }, t.u(4)),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-flash-sale',
+    label: '타임 세일',
+    category: '마케팅',
+    ...BANNER,
+    themes: [['mono', 'sans'], ['mint', 'serif']],
+    build: (t) => [
+      page('배너', t.palette.bg, [
+        eyebrow(t, '오늘만', { x: t.u(16), y: t.u(20), width: t.u(80), height: t.u(10) }, t.u(4.6)),
+        display(t, '50%', { x: t.u(16), y: t.u(32), width: t.u(90), height: t.u(40) }, t.u(26)),
+        display(t, '전 품목 반값', { x: t.u(116), y: t.u(36), width: t.u(120), height: t.u(16) }, t.u(9)),
+        body(t, '자정까지 · 중복 할인 불가', { x: t.u(116), y: t.u(58), width: t.u(120), height: t.u(12) }, t.u(4.4)),
+        ...button(t, '지금 담기', { x: t.u(246), y: t.u(38), width: t.u(58), height: t.u(16) }, t.u(5)),
+      ]),
+    ],
+  },
 ];

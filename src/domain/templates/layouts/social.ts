@@ -164,4 +164,113 @@ export const SOCIAL_LAYOUTS: readonly Layout[] = [
       ]),
     ],
   },
+  {
+    id: 'social-grid-four',
+    label: '사진 네 칸',
+    category: '소셜',
+    ...SQUARE,
+    themes: [['midnight', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        panel(t, { x: t.u(8), y: t.u(8), width: t.u(40), height: t.u(34) }, t.u(2), t.palette.accent),
+        panel(t, { x: t.u(52), y: t.u(8), width: t.u(40), height: t.u(34) }, t.u(2), t.palette.accentSoft),
+        panel(t, { x: t.u(8), y: t.u(46), width: t.u(40), height: t.u(34) }, t.u(2), t.palette.accentSoft),
+        panel(t, { x: t.u(52), y: t.u(46), width: t.u(40), height: t.u(34) }, t.u(2), t.palette.accent),
+        body(t, '사진을 여기로 끌어다 놓으세요', { x: t.u(8), y: t.u(84), width: t.u(84), height: t.u(8) }, t.u(3), { align: 'center' }),
+      ]),
+    ],
+  },
+  {
+    id: 'social-timeline',
+    label: '세로 흐름',
+    category: '소셜',
+    ...PORTRAIT,
+    themes: [['sunset', 'sans'], ['mono', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        display(t, '하루의 흐름', { x: t.u(9), y: t.u(12), width: t.u(80), height: t.u(14) }, t.u(8)),
+        createShape('line', { x: t.u(12), y: t.u(36), width: t.u(0.6), height: t.u(72) }, {
+          stroke: { color: t.palette.accentSoft, width: Math.max(2, t.u(0.6)), dash: 0 },
+          rotation: 90,
+          name: '흐름선',
+        }),
+        ...[0, 1, 2, 3].flatMap((index) => {
+          const y = t.u(38 + index * 22);
+          return [
+            createShape('ellipse', { x: t.u(9), y, width: t.u(6), height: t.u(6) }, {
+              fill: { kind: 'solid', color: t.palette.accent },
+              name: '시점',
+            }),
+            label(t, ['준비', '시작', '점검', '마무리'][index] ?? '', { x: t.u(20), y, width: t.u(66), height: t.u(7) }, t.u(4)),
+            body(t, '한 줄 설명을 적으세요.', { x: t.u(20), y: y + t.u(8), width: t.u(66), height: t.u(8) }, t.u(2.9)),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'social-qa',
+    label: '질문과 답',
+    category: '소셜',
+    ...SQUARE,
+    themes: [['mint', 'serif'], ['midnight', 'sans']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        eyebrow(t, 'q', { x: t.u(9), y: t.u(14), width: t.u(20), height: t.u(6) }, t.u(3.4)),
+        display(t, '템플릿은 꼭 써야 하나요?', { x: t.u(9), y: t.u(22), width: t.u(80), height: t.u(20) }, t.u(7)),
+        rule(t, { x: t.u(9), y: t.u(50), width: t.u(80), height: t.u(0.3) }),
+        eyebrow(t, 'a', { x: t.u(9), y: t.u(56), width: t.u(20), height: t.u(6) }, t.u(3.4), { color: t.palette.inkSoft }),
+        body(t, '아니요. 다만 처음 열었을 때 빈 화면보다 고칠 것이 있는 쪽이 훨씬 빨리 끝납니다.', { x: t.u(9), y: t.u(64), width: t.u(80), height: t.u(22) }, t.u(3.4)),
+      ]),
+    ],
+  },
+  {
+    id: 'social-stat-row',
+    label: '숫자 세 개',
+    category: '소셜',
+    ...SQUARE,
+    themes: [['paper', 'sans'], ['sunset', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        display(t, '한 해를 숫자로', { x: t.u(9), y: t.u(14), width: t.u(80), height: t.u(14) }, t.u(7.6)),
+        rule(t, { x: t.u(9), y: t.u(36), width: t.u(80), height: t.u(0.3) }),
+        ...[
+          { value: '12,400', caption: '함께한 사람', color: t.palette.accent },
+          { value: '38%', caption: '다시 찾은 비율', color: t.palette.ink },
+          { value: '4.6', caption: '평균 만족도', color: t.palette.inkSoft },
+        ].flatMap((item, index) => {
+          const y = t.u(44 + index * 17);
+          return [
+            display(t, item.value, { x: t.u(9), y, width: t.u(46), height: t.u(12) }, t.u(8.5), { color: item.color }),
+            body(t, item.caption, { x: t.u(58), y: y + t.u(3), width: t.u(32), height: t.u(8) }, t.u(3), { align: 'right' }),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'social-checklist',
+    label: '체크리스트',
+    category: '소셜',
+    ...PORTRAIT,
+    themes: [['mono', 'sans'], ['mint', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        eyebrow(t, 'checklist', { x: t.u(9), y: t.u(12), width: t.u(70), height: t.u(5) }, t.u(2.5)),
+        display(t, '보내기 전에\n확인할 것', { x: t.u(9), y: t.u(20), width: t.u(80), height: t.u(26) }, t.u(8.5)),
+        bar(t, { x: t.u(9), y: t.u(50), width: t.u(14), height: t.u(0.9) }),
+        ...['맞춤법을 한 번 더', '링크가 열리는지', '이미지가 깨지지 않는지', '보내는 사람 이름'].flatMap((text, index) => {
+          const y = t.u(60 + index * 14);
+          return [
+            createShape('rectangle', { x: t.u(9), y, width: t.u(6), height: t.u(6) }, {
+              fill: { kind: 'solid', color: t.palette.accent },
+              radius: t.u(1.5),
+              name: '체크',
+            }),
+            body(t, text, { x: t.u(19), y: y + t.u(0.5), width: t.u(70), height: t.u(8) }, t.u(3.4), { color: t.palette.ink }),
+          ];
+        }),
+      ]),
+    ],
+  },
 ];
