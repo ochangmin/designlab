@@ -1,14 +1,16 @@
-/** Ten print arrangements: A4 sheets, posters, cards and tickets. */
+/** Twenty print arrangements: A4 sheets, posters, cards and tickets. */
 
 import { createShape } from '../../elements.js';
 import { page } from '../../templateBuilders.js';
 import type { DesignElement } from '../../document.js';
 import type { Layout } from '../compose.js';
-import { bar, body, button, display, eyebrow, label, panel, rule, type Theme } from '../theme.js';
+import { bar, blob, body, button, display, eyebrow, label, panel, rule, type Theme } from '../theme.js';
 
 const A4 = { width: 2480, height: 3508 };
 const POSTER = { width: 1587, height: 2245 };
 const CARD = { width: 1050, height: 600 };
+const BOOKMARK = { width: 600, height: 1800 };
+const POSTCARD = { width: 1748, height: 1240 };
 
 /** A named item with its price, the unit a tariff sheet repeats. */
 const priced = (t: Theme, y: number, name: string, note: string, price: string): readonly DesignElement[] => [
@@ -309,6 +311,115 @@ export const PRINT_LAYOUTS: readonly Layout[] = [
         body(t, '사진을 여기에', { x: t.u(9), y: t.u(48), width: t.u(82), height: t.u(8) }, t.u(3), { align: 'center' }),
         display(t, '여름의 기록', { x: t.u(9), y: t.u(98), width: t.u(82), height: t.u(16) }, t.u(11)),
         body(t, '2026년 7월 · 제주', { x: t.u(9), y: t.u(118), width: t.u(82), height: t.u(8) }, t.u(3.2)),
+      ]),
+    ],
+  },
+  {
+    id: 'print-newsletter',
+    label: '소식지',
+    category: '인쇄',
+    ...A4,
+    themes: [['paper', 'serif'], ['mono', 'sans']],
+    build: (t) => [
+      page('소식지', t.palette.bg, [
+        eyebrow(t, 'vol. 12', { x: t.u(10), y: t.u(12), width: t.u(40), height: t.u(4) }, t.u(2)),
+        display(t, '이번 달 소식', { x: t.u(10), y: t.u(17), width: t.u(80), height: t.u(14) }, t.u(8)),
+        rule(t, { x: t.u(10), y: t.u(38), width: t.u(80), height: t.u(0.2) }),
+        body(t, '템플릿이 491종으로 늘었습니다. 분류를 고르면 그 분류만, 스물넷씩 나누어 보여 줍니다. 한 장씩 그려 두는 방식으로는 백 번째가 열 번째의 지친 변형이 되기 쉬우니, 배치와 테마를 따로 두고 조합해 만들었습니다.\n\n새 배치는 스무 가지입니다. 사진 네 칸, 요금제 세 가지, 분기 계획, 라벨 모음처럼 쓰임이 분명한 것부터 넣었습니다.', { x: t.u(10), y: t.u(44), width: t.u(38), height: t.u(72) }, t.u(2.4)),
+        body(t, '내보내기는 PNG과 SVG에 더해 pptx와 PDF를 직접 씁니다. 인쇄창을 거치지 않으니 페이지 크기가 그대로 남고, 같은 파일을 다시 가져오면 쪽마다 한 장으로 돌아옵니다.\n\n다음 달에는 계정과 저장을 붙입니다. 그때까지는 브라우저에만 남으니, 중요한 작업은 파일로 내려 두세요.', { x: t.u(52), y: t.u(44), width: t.u(38), height: t.u(72) }, t.u(2.4)),
+        panel(t, { x: t.u(10), y: t.u(122), width: t.u(80), height: t.u(12) }, t.u(1), t.palette.accentSoft),
+        body(t, '받는 사람을 늘리려면 프로필의 링크를 알려 주세요.', { x: t.u(14), y: t.u(126), width: t.u(72), height: t.u(6) }, t.u(2.4), { color: t.palette.ink }),
+      ]),
+    ],
+  },
+  {
+    id: 'print-coupon-sheet',
+    label: '쿠폰 모음',
+    category: '인쇄',
+    ...A4,
+    themes: [['mint', 'sans'], ['sunset', 'serif']],
+    build: (t) => [
+      page('쿠폰', t.palette.bg, [
+        display(t, '쿠폰 세 장', { x: t.u(10), y: t.u(10), width: t.u(80), height: t.u(12) }, t.u(7)),
+        ...[
+          { amount: '3,000원', note: '첫 주문에 한 번', code: 'FIRST3' },
+          { amount: '한 잔 무료', note: '열 번째 방문에', code: 'TENTH' },
+          { amount: '15%', note: '평일 오후 2시 전', code: 'NOON15' },
+        ].flatMap((coupon, index) => {
+          const y = t.u(28 + index * 36);
+          const elements: DesignElement[] = [
+            panel(t, { x: t.u(10), y, width: t.u(80), height: t.u(30) }, t.u(2), t.palette.accentSoft),
+            display(t, coupon.amount, { x: t.u(16), y: y + t.u(8), width: t.u(44), height: t.u(12) }, t.u(6.4)),
+            body(t, coupon.note, { x: t.u(16), y: y + t.u(20), width: t.u(44), height: t.u(6) }, t.u(2.3), { color: t.palette.ink }),
+            label(t, coupon.code, { x: t.u(62), y: y + t.u(13), width: t.u(24), height: t.u(6) }, t.u(3), { align: 'right' }),
+          ];
+          if (index < 2) {
+            elements.push(
+              createShape('line', { x: t.u(10), y: y + t.u(33), width: t.u(80), height: t.u(0.2) }, {
+                stroke: { color: t.palette.inkSoft, width: Math.max(2, t.u(0.2)), dash: t.u(1.2) },
+                name: '절취선',
+              }),
+            );
+          }
+          return elements;
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'print-bookmark',
+    label: '책갈피',
+    category: '인쇄',
+    ...BOOKMARK,
+    themes: [['midnight', 'serif'], ['paper', 'sans']],
+    build: (t) => [
+      page('책갈피', t.palette.bg, [
+        bar(t, { x: t.u(25), y: t.u(20), width: t.u(50), height: t.u(1.6) }),
+        display(t, '읽다가\n멈춘 곳', { x: t.u(12), y: t.u(36), width: t.u(76), height: t.u(40) }, t.u(13), { align: 'center' }),
+        blob(t, { x: t.u(20), y: t.u(110), width: t.u(60), height: t.u(60) }, 0.45),
+        body(t, '한 번에 다 읽지 않아도\n됩니다. 여기서부터\n다시 시작하세요.', { x: t.u(12), y: t.u(196), width: t.u(76), height: t.u(34) }, t.u(4.4), { align: 'center' }),
+        rule(t, { x: t.u(25), y: t.u(266), width: t.u(50), height: t.u(0.4) }),
+        label(t, '2026', { x: t.u(12), y: t.u(276), width: t.u(76), height: t.u(10) }, t.u(5), { align: 'center' }),
+      ]),
+    ],
+  },
+  {
+    id: 'print-label-sheet',
+    label: '라벨 모음',
+    category: '인쇄',
+    ...A4,
+    themes: [['mono', 'sans'], ['mint', 'serif']],
+    build: (t) => [
+      page('라벨', t.palette.bg, [
+        eyebrow(t, 'labels', { x: t.u(8), y: t.u(7), width: t.u(40), height: t.u(4) }, t.u(2)),
+        ...['설탕', '소금', '밀가루', '커피', '차', '향신료', '건과일', '곡물'].flatMap((name, index) => {
+          const x = t.u(8 + (index % 2) * 44);
+          const y = t.u(16 + Math.floor(index / 2) * 31);
+          return [
+            panel(t, { x, y, width: t.u(40), height: t.u(27) }, t.u(2)),
+            bar(t, { x: x + t.u(5), y: y + t.u(6), width: t.u(8), height: t.u(0.8) }),
+            display(t, name, { x: x + t.u(5), y: y + t.u(11), width: t.u(30), height: t.u(9) }, t.u(5.2)),
+            body(t, '담은 날        .     .', { x: x + t.u(5), y: y + t.u(20), width: t.u(30), height: t.u(5) }, t.u(2) ),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'print-postcard',
+    label: '엽서',
+    category: '인쇄',
+    ...POSTCARD,
+    themes: [['sunset', 'serif'], ['paper', 'sans']],
+    build: (t) => [
+      page('엽서', t.palette.bg, [
+        blob(t, { x: t.u(104), y: t.u(52), width: t.u(50), height: t.u(50) }, 0.35),
+        panel(t, { x: t.u(112), y: t.u(12), width: t.u(20), height: t.u(24) }, t.u(1), t.palette.accentSoft),
+        body(t, '우표', { x: t.u(112), y: t.u(21), width: t.u(20), height: t.u(6) }, t.u(2.4), { align: 'center', color: t.palette.ink }),
+        display(t, '안녕하세요', { x: t.u(12), y: t.u(22), width: t.u(80), height: t.u(16) }, t.u(11)),
+        rule(t, { x: t.u(12), y: t.u(46), width: t.u(60), height: t.u(0.3) }),
+        body(t, '별일 없이 지냅니다. 여기는 아침이 먼저 와서,\n편지를 쓰기에 좋은 시간이 하루에 한 번은 있습니다.\n\n돌아가면 그때 못 한 이야기를 하겠습니다.', { x: t.u(12), y: t.u(54), width: t.u(76), height: t.u(34) }, t.u(3.2)),
+        label(t, '— 성수동에서', { x: t.u(12), y: t.u(96), width: t.u(76), height: t.u(8) }, t.u(3.4)),
       ]),
     ],
   },

@@ -1,4 +1,4 @@
-/** Ten marketing arrangements: banners, link previews and thumbnails. */
+/** Twenty marketing arrangements: banners, link previews and thumbnails. */
 
 import { createShape } from '../../elements.js';
 import { page } from '../../templateBuilders.js';
@@ -275,6 +275,110 @@ export const MARKETING_LAYOUTS: readonly Layout[] = [
         display(t, '전 품목 반값', { x: t.u(116), y: t.u(36), width: t.u(120), height: t.u(16) }, t.u(9)),
         body(t, '자정까지 · 중복 할인 불가', { x: t.u(116), y: t.u(58), width: t.u(120), height: t.u(12) }, t.u(4.4)),
         ...button(t, '지금 담기', { x: t.u(246), y: t.u(38), width: t.u(58), height: t.u(16) }, t.u(5)),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-webinar',
+    label: '웨비나 안내',
+    category: '마케팅',
+    ...OG_CARD,
+    themes: [['midnight', 'sans'], ['mint', 'serif']],
+    build: (t) => [
+      page('링크 카드', t.palette.bg, [
+        eyebrow(t, 'live webinar', { x: t.u(10), y: t.u(16), width: t.u(60), height: t.u(5) }, t.u(2.6)),
+        display(t, '좋은 레이아웃의 조건', { x: t.u(10), y: t.u(25), width: t.u(105), height: t.u(28) }, t.u(9)),
+        body(t, '여백과 정렬만으로 달라지는 것들을 실제 파일을 열어 함께 고쳐 봅니다.', { x: t.u(10), y: t.u(56), width: t.u(100), height: t.u(14) }, t.u(3.2)),
+        ...button(t, '사전 등록', { x: t.u(10), y: t.u(74), width: t.u(40), height: t.u(12) }, t.u(3.4)),
+        panel(t, { x: t.u(128), y: t.u(16), width: t.u(52), height: t.u(70) }, t.u(3), t.palette.accentSoft),
+        display(t, '11/30', { x: t.u(130), y: t.u(34), width: t.u(48), height: t.u(16) }, t.u(10), { align: 'center' }),
+        body(t, '목요일 오후 8시', { x: t.u(130), y: t.u(56), width: t.u(48), height: t.u(8) }, t.u(2.8), { align: 'center' }),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-review-stars',
+    label: '별점 후기',
+    category: '마케팅',
+    ...CARD,
+    themes: [['paper', 'serif'], ['sunset', 'sans']],
+    build: (t) => [
+      page('카드', t.palette.bg, [
+        blob(t, { x: t.u(140), y: t.u(-16), width: t.u(52), height: t.u(52) }, 0.28),
+        label(t, '★ ★ ★ ★ ★', { x: t.u(14), y: t.u(18), width: t.u(80), height: t.u(8) }, t.u(5), { color: t.palette.accent }),
+        display(t, '“빈 화면을 보는 시간이\n사라졌어요.”', { x: t.u(14), y: t.u(32), width: t.u(130), height: t.u(28) }, t.u(8)),
+        rule(t, { x: t.u(14), y: t.u(68), width: t.u(30), height: t.u(0.3) }),
+        body(t, '김민정 · 브랜드 디자이너', { x: t.u(14), y: t.u(74), width: t.u(90), height: t.u(8) }, t.u(3) ),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-banner-stripe',
+    label: '띠 배너',
+    category: '마케팅',
+    ...BANNER,
+    themes: [['sunset', 'sans'], ['mono', 'serif']],
+    build: (t) => [
+      page('배너', t.palette.bg, [
+        ...[0, 1, 2].map((index) =>
+          createShape('rectangle', { x: t.u(272 + index * 15), y: t.u(-20), width: t.u(5), height: t.u(140) }, {
+            fill: { kind: 'solid', color: index === 1 ? t.palette.accent : t.palette.accentSoft },
+            rotation: 20,
+            name: '사선 띠',
+          }),
+        ),
+        display(t, '지금 시작하면 첫 달 무료', { x: t.u(14), y: t.u(30), width: t.u(170), height: t.u(22) }, t.u(12)),
+        body(t, '카드 등록 없이, 언제든 그만두기', { x: t.u(14), y: t.u(60), width: t.u(140), height: t.u(10) }, t.u(3.6)),
+        ...button(t, '무료로 시작', { x: t.u(196), y: t.u(41), width: t.u(62), height: t.u(18) }, t.u(4.2)),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-bundle',
+    label: '묶음 상품',
+    category: '마케팅',
+    ...PORTRAIT,
+    themes: [['mint', 'sans'], ['midnight', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        eyebrow(t, 'bundle', { x: t.u(9), y: t.u(11), width: t.u(40), height: t.u(5) }, t.u(2.6)),
+        display(t, '세 가지를\n한 번에', { x: t.u(9), y: t.u(18), width: t.u(80), height: t.u(22) }, t.u(8.4)),
+        ...[
+          { name: '템플릿 모음', note: '471종, 분류별로', price: '19,000' },
+          { name: '아이콘 세트', note: '선과 면, 두 가지', price: '12,000' },
+          { name: '서체 가이드', note: '쓰면서 익히는 10장', price: '14,000' },
+        ].flatMap((item, index) => {
+          const y = t.u(46 + index * 23);
+          return [
+            panel(t, { x: t.u(8), y, width: t.u(84), height: t.u(19) }, t.u(2)),
+            label(t, item.name, { x: t.u(14), y: y + t.u(4), width: t.u(44), height: t.u(6) }, t.u(3.6)),
+            body(t, item.note, { x: t.u(14), y: y + t.u(10), width: t.u(44), height: t.u(6) }, t.u(2.5)),
+            label(t, item.price, { x: t.u(62), y: y + t.u(6.5), width: t.u(24), height: t.u(7) }, t.u(3.6), { align: 'right', color: t.palette.accent }),
+          ];
+        }),
+        display(t, '묶음 39,000원', { x: t.u(9), y: t.u(116), width: t.u(82), height: t.u(10) }, t.u(5.4), { align: 'right' }),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-referral',
+    label: '친구 초대',
+    category: '마케팅',
+    ...THUMB,
+    themes: [['paper', 'sans'], ['sunset', 'serif']],
+    build: (t) => [
+      page('썸네일', t.palette.bg, [
+        createShape('ellipse', { x: t.u(12), y: t.u(26), width: t.u(34), height: t.u(34) }, {
+          fill: { kind: 'solid', color: t.palette.accentSoft },
+          name: '사람',
+        }),
+        createShape('ellipse', { x: t.u(34), y: t.u(38), width: t.u(34), height: t.u(34) }, {
+          fill: { kind: 'solid', color: t.palette.accent },
+          name: '친구',
+        }),
+        display(t, '친구를 초대하면\n둘 다 받아요', { x: t.u(80), y: t.u(24), width: t.u(90), height: t.u(28) }, t.u(9)),
+        body(t, '초대 링크로 가입하면 서로에게 한 달이 쌓입니다.', { x: t.u(80), y: t.u(56), width: t.u(84), height: t.u(12) }, t.u(3.2)),
+        ...button(t, '초대 링크 받기', { x: t.u(80), y: t.u(74), width: t.u(50), height: t.u(13) }, t.u(3.4)),
       ]),
     ],
   },

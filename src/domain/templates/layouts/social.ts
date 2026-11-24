@@ -1,4 +1,4 @@
-/** Ten social arrangements: square posts, stories and portrait feeds. */
+/** Twenty social arrangements: square posts, stories and portrait feeds. */
 
 import { createShape } from '../../elements.js';
 import { page } from '../../templateBuilders.js';
@@ -270,6 +270,98 @@ export const SOCIAL_LAYOUTS: readonly Layout[] = [
             body(t, text, { x: t.u(19), y: y + t.u(0.5), width: t.u(70), height: t.u(8) }, t.u(3.4), { color: t.palette.ink }),
           ];
         }),
+      ]),
+    ],
+  },
+  {
+    id: 'social-poll',
+    label: '투표',
+    category: '소셜',
+    ...SQUARE,
+    themes: [['mint', 'sans'], ['sunset', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        eyebrow(t, 'poll', { x: t.u(9), y: t.u(12), width: t.u(40), height: t.u(5) }, t.u(2.6)),
+        display(t, '어느 쪽이\n더 좋나요?', { x: t.u(9), y: t.u(19), width: t.u(80), height: t.u(22) }, t.u(8)),
+        ...[
+          { key: 'A', text: '왼쪽 정렬', share: 62, y: t.u(50) },
+          { key: 'B', text: '가운데 정렬', share: 38, y: t.u(72) },
+        ].flatMap((option) => [
+          panel(t, { x: t.u(8), y: option.y, width: t.u(84), height: t.u(16) }, t.u(2), t.palette.accentSoft),
+          panel(t, { x: t.u(8), y: option.y, width: t.u(84 * (option.share / 100)), height: t.u(16) }, t.u(2), t.palette.accent),
+          label(t, `${option.key}   ${option.text}`, { x: t.u(14), y: option.y + t.u(4.5), width: t.u(50), height: t.u(7) }, t.u(4), { color: t.palette.onAccent }),
+          label(t, `${String(option.share)}%`, { x: t.u(72), y: option.y + t.u(4.5), width: t.u(14), height: t.u(7) }, t.u(4), { align: 'right', color: t.palette.ink }),
+        ]),
+      ]),
+    ],
+  },
+  {
+    id: 'social-carousel-cover',
+    label: '캐러셀 표지',
+    category: '소셜',
+    ...PORTRAIT,
+    themes: [['midnight', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('표지', t.palette.bg, [
+        eyebrow(t, '1 / 5', { x: t.u(9), y: t.u(13), width: t.u(30), height: t.u(5) }, t.u(2.6)),
+        display(t, '다섯 장으로\n정리한 레이아웃', { x: t.u(9), y: t.u(22), width: t.u(82), height: t.u(30) }, t.u(9)),
+        bar(t, { x: t.u(9), y: t.u(58), width: t.u(16), height: t.u(0.9) }),
+        body(t, '한 장에 한 가지만 담으면 끝까지 넘겨 보게 됩니다. 나머지는 다음 장으로 미루세요.', { x: t.u(9), y: t.u(66), width: t.u(74), height: t.u(24) }, t.u(3.3)),
+        label(t, '넘겨서 보기  →', { x: t.u(9), y: t.u(110), width: t.u(82), height: t.u(7) }, t.u(3.2), { align: 'right', color: t.palette.accent }),
+      ]),
+    ],
+  },
+  {
+    id: 'social-event-date',
+    label: '행사 날짜',
+    category: '소셜',
+    ...STORY,
+    themes: [['sunset', 'serif'], ['mono', 'sans']],
+    build: (t) => [
+      page('스토리', t.palette.bg, [
+        panel(t, { x: t.u(14), y: t.u(26), width: t.u(72), height: t.u(50) }, t.u(3), t.palette.accentSoft),
+        display(t, '12', { x: t.u(14), y: t.u(34), width: t.u(72), height: t.u(30) }, t.u(26), { align: 'center' }),
+        label(t, '토요일 · 오후 7시', { x: t.u(14), y: t.u(64), width: t.u(72), height: t.u(8) }, t.u(3.6), { align: 'center' }),
+        display(t, '봄밤의 작은 공연', { x: t.u(8), y: t.u(86), width: t.u(84), height: t.u(16) }, t.u(9), { align: 'center' }),
+        body(t, '성수동 작은 마당 · 입장 무료', { x: t.u(8), y: t.u(108), width: t.u(84), height: t.u(8) }, t.u(3.2), { align: 'center' }),
+        ...button(t, '참가 신청', { x: t.u(26), y: t.u(130), width: t.u(48), height: t.u(12) }, t.u(3.6)),
+      ]),
+    ],
+  },
+  {
+    id: 'social-recipe',
+    label: '레시피',
+    category: '소셜',
+    ...PORTRAIT,
+    themes: [['paper', 'serif'], ['mint', 'sans']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        eyebrow(t, 'recipe', { x: t.u(9), y: t.u(11), width: t.u(40), height: t.u(5) }, t.u(2.6)),
+        display(t, '한 그릇 파스타', { x: t.u(9), y: t.u(17), width: t.u(82), height: t.u(14) }, t.u(8.4)),
+        rule(t, { x: t.u(9), y: t.u(37), width: t.u(82), height: t.u(0.3) }),
+        label(t, '재료', { x: t.u(9), y: t.u(43), width: t.u(36), height: t.u(6) }, t.u(3.4)),
+        body(t, '스파게티 100g\n올리브유 2큰술\n마늘 세 쪽\n방울토마토 열 알\n소금 조금', { x: t.u(9), y: t.u(52), width: t.u(36), height: t.u(40) }, t.u(2.9)),
+        label(t, '순서', { x: t.u(54), y: t.u(43), width: t.u(37), height: t.u(6) }, t.u(3.4)),
+        body(t, '1  면을 8분 삶는다\n2  마늘을 약불에 볶는다\n3  토마토를 넣고 으깬다\n4  면과 면수를 넣는다\n5  불을 끄고 섞는다', { x: t.u(54), y: t.u(52), width: t.u(37), height: t.u(40) }, t.u(2.9)),
+        body(t, '둘이 먹기 좋은 분량 · 20분', { x: t.u(9), y: t.u(110), width: t.u(82), height: t.u(7) }, t.u(2.8)),
+      ]),
+    ],
+  },
+  {
+    id: 'social-badge',
+    label: '새소식 배지',
+    category: '소셜',
+    ...SQUARE,
+    themes: [['midnight', 'sans'], ['mono', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        createShape('ellipse', { x: t.u(31), y: t.u(10), width: t.u(38), height: t.u(38) }, {
+          fill: { kind: 'solid', color: t.palette.accent },
+          name: '배지',
+        }),
+        display(t, 'NEW', { x: t.u(31), y: t.u(24), width: t.u(38), height: t.u(12) }, t.u(8), { align: 'center', color: t.palette.onAccent }),
+        display(t, '새로운 기능이\n도착했습니다', { x: t.u(8), y: t.u(57), width: t.u(84), height: t.u(22) }, t.u(7.6), { align: 'center' }),
+        body(t, '앱을 열면 바로 쓸 수 있어요.', { x: t.u(8), y: t.u(84), width: t.u(84), height: t.u(8) }, t.u(3.2), { align: 'center' }),
       ]),
     ],
   },

@@ -1,4 +1,4 @@
-/** Ten slide arrangements, all 1920 × 1080. */
+/** Twenty slide arrangements, all 1920 × 1080. */
 
 import { createShape } from '../../elements.js';
 import { page } from '../../templateBuilders.js';
@@ -280,6 +280,136 @@ export const PRESENTATION_LAYOUTS: readonly Layout[] = [
         eyebrow(t, '생각해 볼 것', { x: t.u(16), y: t.u(28), width: t.u(100), height: t.u(8) }, t.u(3)),
         display(t, '우리가 정말\n풀려는 문제는 무엇인가?', { x: t.u(16), y: t.u(40), width: t.u(150), height: t.u(34) }, t.u(10)),
         bar(t, { x: t.u(16), y: t.u(80), width: t.u(20), height: t.u(1) }),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-table',
+    label: '표',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['mono', 'sans'], ['midnight', 'serif']],
+    build: (t) => [
+      page('비교표', t.palette.bg, [
+        eyebrow(t, 'comparison', { x: t.u(11), y: t.u(12), width: t.u(60), height: t.u(5) }, t.u(2.2)),
+        display(t, '항목별 비교', { x: t.u(11), y: t.u(18), width: t.u(100), height: t.u(12) }, t.u(7)),
+        panel(t, { x: t.u(11), y: t.u(36), width: t.u(155), height: t.u(9) }, t.u(1), t.palette.accentSoft),
+        label(t, '항목', { x: t.u(15), y: t.u(38.5), width: t.u(60), height: t.u(5) }, t.u(3)),
+        label(t, '지난해', { x: t.u(100), y: t.u(38.5), width: t.u(28), height: t.u(5) }, t.u(3), { align: 'right' }),
+        label(t, '올해', { x: t.u(134), y: t.u(38.5), width: t.u(28), height: t.u(5) }, t.u(3), { align: 'right' }),
+        ...[
+          { name: '템플릿 수', before: '31', after: '491' },
+          { name: '분류', before: '2', after: '4' },
+          { name: '내보내기 형식', before: '2', after: '5' },
+          { name: '평균 작업 시간', before: '42분', after: '11분' },
+        ].flatMap((row, index) => {
+          const y = t.u(49 + index * 12);
+          return [
+            body(t, row.name, { x: t.u(15), y, width: t.u(60), height: t.u(6) }, t.u(3), { color: t.palette.ink }),
+            body(t, row.before, { x: t.u(100), y, width: t.u(28), height: t.u(6) }, t.u(3), { align: 'right' }),
+            label(t, row.after, { x: t.u(134), y, width: t.u(28), height: t.u(6) }, t.u(3.2), { align: 'right', color: t.palette.accent }),
+            rule(t, { x: t.u(11), y: y + t.u(9), width: t.u(155), height: t.u(0.2) }),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-roadmap',
+    label: '분기 계획',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['midnight', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('계획', t.palette.bg, [
+        display(t, '올해 분기 계획', { x: t.u(11), y: t.u(13), width: t.u(110), height: t.u(12) }, t.u(7)),
+        ...[
+          { quarter: 'Q1', items: '문서 모델\n편집기 기본' },
+          { quarter: 'Q2', items: '템플릿 갤러리\n내보내기' },
+          { quarter: 'Q3', items: 'pptx 주고받기\nPDF 엔진' },
+          { quarter: 'Q4', items: '계정과 저장\n공유 링크' },
+        ].flatMap((column, index) => {
+          const x = t.u(11 + index * 39.5);
+          const highlighted = index === 2;
+          return [
+            panel(t, { x, y: t.u(34), width: t.u(35), height: t.u(52) }, t.u(2), highlighted ? t.palette.accent : t.palette.surface),
+            display(t, column.quarter, { x: x + t.u(4), y: t.u(40), width: t.u(27), height: t.u(10) }, t.u(6.5), { color: highlighted ? t.palette.onAccent : t.palette.ink }),
+            body(t, column.items, { x: x + t.u(4), y: t.u(54), width: t.u(27), height: t.u(26) }, t.u(2.8), { color: highlighted ? t.palette.onAccent : t.palette.inkSoft }),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-big-number',
+    label: '한 숫자',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['sunset', 'sans'], ['mint', 'serif']],
+    build: (t) => [
+      page('성과', t.palette.bg, [
+        bar(t, { x: t.u(152), y: t.u(20), width: t.u(14), height: t.u(60) }, t.palette.accent),
+        eyebrow(t, 'result', { x: t.u(11), y: t.u(22), width: t.u(50), height: t.u(5) }, t.u(2.4)),
+        display(t, '2.4배', { x: t.u(11), y: t.u(30), width: t.u(110), height: t.u(34) }, t.u(26)),
+        rule(t, { x: t.u(11), y: t.u(70), width: t.u(60), height: t.u(0.3) }),
+        body(t, '한 장을 만드는 데 걸리는 시간이 줄어든 만큼, 같은 시간에 만들 수 있는 양이 늘었습니다.', { x: t.u(11), y: t.u(76), width: t.u(90), height: t.u(14) }, t.u(3.2)),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-chart-bars',
+    label: '막대 그래프',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['mint', 'sans'], ['mono', 'serif']],
+    build: (t) => [
+      page('추이', t.palette.bg, [
+        display(t, '월별 추이', { x: t.u(11), y: t.u(12), width: t.u(100), height: t.u(11) }, t.u(6.5)),
+        body(t, '단위: 만들어진 디자인 수', { x: t.u(11), y: t.u(26), width: t.u(80), height: t.u(6) }, t.u(2.6)),
+        ...[
+          { month: '6월', height: 18 },
+          { month: '7월', height: 26 },
+          { month: '8월', height: 23 },
+          { month: '9월', height: 34 },
+          { month: '10월', height: 41 },
+          { month: '11월', height: 48 },
+        ].flatMap((column, index) => {
+          const x = t.u(16 + index * 25);
+          const last = index === 5;
+          return [
+            createShape('rectangle', { x, y: t.u(80 - column.height), width: t.u(15), height: t.u(column.height) }, {
+              fill: { kind: 'solid', color: last ? t.palette.accent : t.palette.accentSoft },
+              radius: t.u(0.8),
+              name: '막대',
+            }),
+            body(t, column.month, { x, y: t.u(83), width: t.u(15), height: t.u(6) }, t.u(2.6), { align: 'center' }),
+          ];
+        }),
+        rule(t, { x: t.u(11), y: t.u(80), width: t.u(155), height: t.u(0.2) }),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-contact',
+    label: '연락처',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['paper', 'serif'], ['midnight', 'sans']],
+    build: (t) => [
+      page('연락처', t.palette.bg, [
+        display(t, '함께 만들어요', { x: t.u(11), y: t.u(26), width: t.u(120), height: t.u(16) }, t.u(11)),
+        rule(t, { x: t.u(11), y: t.u(52), width: t.u(155), height: t.u(0.3) }),
+        ...[
+          { kind: '이메일', value: 'hello@example.com' },
+          { kind: '전화', value: '02 1234 5678' },
+          { kind: '주소', value: '서울 성동구 성수동' },
+        ].flatMap((item, index) => {
+          const x = t.u(11 + index * 53);
+          return [
+            eyebrow(t, item.kind, { x, y: t.u(60), width: t.u(48), height: t.u(5) }, t.u(2.4)),
+            label(t, item.value, { x, y: t.u(67), width: t.u(48), height: t.u(8) }, t.u(3.6)),
+          ];
+        }),
       ]),
     ],
   },
