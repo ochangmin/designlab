@@ -39,10 +39,13 @@ Node에서 그대로 테스트됩니다.
 | `domain/shapes.ts` | 도형의 윤곽선(SVG path) |
 | `domain/mutations.ts` | 문서의 구조적 변경 |
 | `domain/parse.ts` | 외부 JSON → `Design` (유일한 입력 경계) |
+| `domain/assetRefs.ts` | 이미지 소스가 무엇을 뜻하는가 — `asset:` 참조 문법, 데이터 URL 해독 |
 | `domain/account.ts` | 회원이 무엇인가 — 역할, 가입 경로, 사용 중지, 자격 검사 |
 | `application/editorStore.ts` | 선택, 뷰포트, 실행 취소 스택 |
 | `application/auth/accountStore.ts` | 누가 로그인했는가 |
 | `application/projectStore.ts` | 디자인이 어디에 저장되는가 |
+| `application/assetStore.ts` | 이미지 바이트가 어디에 저장되는가, 그리고 그 키 |
+| `application/designAssets.ts` | 바이트가 문서를 떠나고 돌아오는 세 지점 |
 | `application/projectRepository.ts` | 로컬 저장소 키 형식 |
 | `application/supabase/` | Supabase SDK와 닿는 모든 코드 |
 | `ui/ElementRenderer.tsx` | 요소를 화면에 그리는 방법 |
@@ -60,6 +63,17 @@ SVG 렌더러는 `<tspan>`으로 그립니다. 브라우저의 자동 줄바꿈�
 로컬 어댑터와 Supabase 어댑터를 모두 그 뒤에 두며, `chooseProjectStore()`가 선택을
 단독으로 소유합니다. 디자인을 열고 저장하고 지우는 세 지점은 포트만 호출하므로,
 원격 저장을 추가하면서 두 번째 코드 경로가 화면으로 번지지 않았습니다.
+
+이미지 바이트도 같은 포트 위에 있습니다. 문서는 `asset:<sha-256>.<ext>` 참조만
+들고, 바이트는 브라우저의 IndexedDB 또는 로그인한 회원의 Storage 버킷에 놓입니다.
+`application/assetStore.ts`가 포트와 선택을 소유하고, 키는 내용의 해시이므로 같은
+사진을 두 번 올려도 객체는 하나입니다.
+
+건너는 지점은 `application/designAssets.ts`의 세 곳뿐입니다 — **저장**할 때 무거운
+인라인 이미지가 참조로 바뀌고, **열** 때 참조가 브라우저가 읽을 수 있는 blob URL이
+되고, **내보낼** 때 다시 데이터 URL로 들어갑니다. 세 번째가 필요한 이유는 SVG와
+`.designlab.json`이 앱을 떠난 뒤에도 혼자 읽혀야 하기 때문입니다. 그래서 세 렌더러는
+여전히 `element.src` 하나만 읽고, 이미지 저장소라는 것이 있는지 모릅니다.
 
 인증도 같은 모양입니다. `application/auth/authPort.ts`가 이 앱의 어휘로 계약을
 적고, `application/supabase/`만 SDK를 만집니다. 이 경계는 설명이 아니라 검사입니다

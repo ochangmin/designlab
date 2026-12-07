@@ -47,6 +47,16 @@ export interface AssetUnreadable {
   readonly detail: string;
 }
 
+/**
+ * A document refers to image bytes that are not in the store it was opened
+ * from. Reported per asset rather than per document: one lost image should
+ * not stop a design from opening.
+ */
+export interface AssetMissing {
+  readonly kind: 'asset-missing';
+  readonly assetKey: string;
+}
+
 export interface ExportFailed {
   readonly kind: 'export-failed';
   readonly format: string;
@@ -143,6 +153,7 @@ export type StudioError =
   | UnsupportedAsset
   | AssetTooLarge
   | AssetUnreadable
+  | AssetMissing
   | ExportFailed
   | EngineUnavailable
   | ImportFailed
@@ -183,6 +194,8 @@ export const describeError = (error: StudioError): string => {
       return `${error.fileName}은(는) ${formatBytes(error.bytes)}로 한도 ${formatBytes(error.limitBytes)}를 넘습니다.`;
     case 'asset-unreadable':
       return `${error.fileName}을(를) 읽지 못했습니다: ${error.detail}`;
+    case 'asset-missing':
+      return `이미지 하나를 불러오지 못했습니다 (${error.assetKey.slice(0, 8)}). 다른 브라우저나 계정에서 올린 이미지일 수 있습니다.`;
     case 'export-failed':
       return `${error.format} 내보내기에 실패했습니다: ${error.detail}`;
     case 'engine-unavailable':

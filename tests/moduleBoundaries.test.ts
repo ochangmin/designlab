@@ -57,6 +57,20 @@ describe('module boundaries', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('reaches image bytes through the asset store, not one of its backends', () => {
+    // `assetStore.ts` is the port and owns the choice between IndexedDB and
+    // the member's bucket. A screen importing a backend would pin the UI to
+    // one of them, which is exactly what the port exists to prevent.
+    const offenders = FILES.filter(
+      (file) =>
+        !file.path.startsWith('application/') &&
+        importsOf(file.text).some(
+          (specifier) => specifier.includes('assetDb') || specifier.includes('supabase/assetAdapter'),
+        ),
+    ).map((file) => file.path);
+    expect(offenders).toEqual([]);
+  });
+
   it('reaches storage through the project store, not the repository', () => {
     // `projectStore.ts` adapts the local repository; every screen must go
     // through the port so the remote store is never bypassed. `App.tsx` may

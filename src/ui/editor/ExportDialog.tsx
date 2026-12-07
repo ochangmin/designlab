@@ -7,6 +7,7 @@
 
 import { useState, type ReactElement } from 'react';
 
+import { inlineDesignAssets } from '../../application/designAssets.js';
 import {
   exportJson,
   exportPdf,
@@ -15,6 +16,7 @@ import {
   exportSvg,
   openPrintView,
 } from '../../application/export/exportDesign.js';
+import { useAssetStore } from '../authContext.js';
 import { Segmented } from '../controls.js';
 import { useEditorState, useMeasure, useStore } from '../storeContext.js';
 
@@ -39,6 +41,7 @@ export interface ExportDialogProps {
 export const ExportDialog = ({ onClose }: ExportDialogProps): ReactElement => {
   const store = useStore();
   const measure = useMeasure();
+  const assets = useAssetStore();
   const { design, activePageId } = useEditorState();
   const [format, setFormat] = useState<Format>('png');
   const [scale, setScale] = useState(2);
@@ -54,8 +57,21 @@ export const ExportDialog = ({ onClose }: ExportDialogProps): ReactElement => {
   const run = async (): Promise<void> => {
     setBusy(true);
     try {
+      // An SVG and a design file both have to be readable once they have left
+      // the app, so the images they point at are put back inside them first.
+      // Every other format rasterises, and a renderer loads an image by URL.
+      let source = design;
+      if (format === 'svg' || format === 'json') {
+        const inlined = await inlineDesignAssets(design, assets);
+        if (!inlined.ok) {
+          store.reportError(inlined.error);
+          return;
+        }
+        source = inlined.value;
+      }
+
       if (format === 'json') {
-        const result = exportJson(design);
+        const result = exportJson(source);
         if (!result.ok) store.reportError(result.error);
         else store.notify('info', '디자인 파일을 저장했습니다.');
         return;
@@ -88,7 +104,7 @@ export const ExportDialog = ({ onClose }: ExportDialogProps): ReactElement => {
 
       for (const { page, index } of pages) {
         if (format === 'svg') {
-          const result = exportSvg(design, page, measure, index + 1);
+          const result = exportSvg(source, source.pages[index] ?? page, measure, index + 1);
           if (!result.ok) {
             store.reportError(result.error);
             return;

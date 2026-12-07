@@ -9,6 +9,7 @@
 
 import type { CSSProperties, ReactElement } from 'react';
 
+import { isAssetRef } from '../domain/assetRefs.js';
 import type { DesignElement, ImageFilters, Paint } from '../domain/document.js';
 import { isStrokeOnly, shapePath } from '../domain/shapes.js';
 import { layoutText, type MeasureText } from '../domain/textLayout.js';
@@ -120,6 +121,32 @@ export const ElementRenderer = ({ element, measure, suppressText }: ElementRende
       );
 
     case 'image':
+      // A source still spelt as a reference means the bytes were not found in
+      // the store this design was opened from. Saying so is better than the
+      // browser's broken-image icon, and it matches the grey block the raster
+      // exporter draws for the same element.
+      if (isAssetRef(element.src)) {
+        return (
+          <div
+            style={{
+              ...wrapper,
+              overflow: 'hidden',
+              borderRadius: `${element.radius}px`,
+              background: 'rgba(148, 163, 184, 0.35)',
+              display: 'grid',
+              placeItems: 'center',
+              color: 'var(--ink-soft)',
+              fontSize: Math.max(11, Math.min(element.width, element.height) / 12),
+              textAlign: 'center',
+              padding: 8,
+            }}
+            data-element-kind="image"
+          >
+            이미지를 불러오지 못했습니다
+          </div>
+        );
+      }
+
       return (
         <div style={{ ...wrapper, overflow: 'hidden', borderRadius: `${element.radius}px` }} data-element-kind="image">
           <img
