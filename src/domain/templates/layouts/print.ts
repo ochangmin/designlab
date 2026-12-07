@@ -1,4 +1,4 @@
-/** Twenty print arrangements: A4 sheets, posters, cards and tickets. */
+/** Twenty-five print arrangements: A4 sheets, posters, cards and tickets. */
 
 import { createShape } from '../../elements.js';
 import { page } from '../../templateBuilders.js';
@@ -11,6 +11,8 @@ const POSTER = { width: 1587, height: 2245 };
 const CARD = { width: 1050, height: 600 };
 const BOOKMARK = { width: 600, height: 1800 };
 const POSTCARD = { width: 1748, height: 1240 };
+const NAMETAG = { width: 1050, height: 750 };
+const VOUCHER = { width: 1800, height: 750 };
 
 /** A named item with its price, the unit a tariff sheet repeats. */
 const priced = (t: Theme, y: number, name: string, note: string, price: string): readonly DesignElement[] => [
@@ -420,6 +422,121 @@ export const PRINT_LAYOUTS: readonly Layout[] = [
         rule(t, { x: t.u(12), y: t.u(46), width: t.u(60), height: t.u(0.3) }),
         body(t, '별일 없이 지냅니다. 여기는 아침이 먼저 와서,\n편지를 쓰기에 좋은 시간이 하루에 한 번은 있습니다.\n\n돌아가면 그때 못 한 이야기를 하겠습니다.', { x: t.u(12), y: t.u(54), width: t.u(76), height: t.u(34) }, t.u(3.2)),
         label(t, '— 성수동에서', { x: t.u(12), y: t.u(96), width: t.u(76), height: t.u(8) }, t.u(3.4)),
+      ]),
+    ],
+  },
+  {
+    id: 'print-calendar-month',
+    label: '달력',
+    category: '인쇄',
+    ...A4,
+    themes: [['paper', 'serif'], ['mono', 'sans']],
+    build: (t) => [
+      page('달력', t.palette.bg, [
+        display(t, '12월', { x: t.u(10), y: t.u(10), width: t.u(50), height: t.u(16) }, t.u(11)),
+        body(t, '2026', { x: t.u(60), y: t.u(18), width: t.u(30), height: t.u(8) }, t.u(3.4), { align: 'right' }),
+        rule(t, { x: t.u(10), y: t.u(32), width: t.u(80), height: t.u(0.3) }),
+        ...['월', '화', '수', '목', '금', '토', '일'].map((name, index) =>
+          eyebrow(t, name, { x: t.u(10 + index * 11.4), y: t.u(38), width: t.u(10), height: t.u(5) }, t.u(2.2), {
+            ...(index > 4 ? { color: t.palette.inkSoft } : {}),
+          }),
+        ),
+        ...Array.from({ length: 35 }, (_, cell) => cell).flatMap((cell) => {
+          const dayNumber = cell - 1;
+          if (dayNumber < 1 || dayNumber > 31) {
+            return [];
+          }
+          const x = t.u(10 + (cell % 7) * 11.4);
+          const y = t.u(48 + Math.floor(cell / 7) * 17);
+          const weekend = cell % 7 > 4;
+          const marked = dayNumber === 14;
+          const number = label(t, String(dayNumber), { x, y: y + t.u(1.5), width: t.u(10), height: t.u(6) }, t.u(3), {
+            color: marked ? t.palette.onAccent : weekend ? t.palette.inkSoft : t.palette.ink,
+          });
+          return marked
+            ? [
+                createShape('ellipse', { x: x - t.u(1), y, width: t.u(9), height: t.u(9) }, {
+                  fill: { kind: 'solid', color: t.palette.accent },
+                  name: '표시한 날',
+                }),
+                number,
+              ]
+            : [number];
+        }),
+        body(t, '14일  전시 여는 날', { x: t.u(10), y: t.u(128), width: t.u(80), height: t.u(7) }, t.u(2.6)),
+      ]),
+    ],
+  },
+  {
+    id: 'print-name-tag',
+    label: '이름표',
+    category: '인쇄',
+    ...NAMETAG,
+    themes: [['midnight', 'sans'], ['mint', 'serif']],
+    build: (t) => [
+      page('이름표', t.palette.bg, [
+        createShape('rectangle', { x: 0, y: 0, width: t.u(140), height: t.u(16) }, {
+          fill: { kind: 'solid', color: t.palette.accent },
+          name: '머리띠',
+        }),
+        eyebrow(t, 'design week 2026', { x: t.u(10), y: t.u(5), width: t.u(120), height: t.u(7) }, t.u(3.2), { align: 'center', color: t.palette.onAccent }),
+        display(t, '김 민 정', { x: t.u(10), y: t.u(36), width: t.u(120), height: t.u(20) }, t.u(13), { align: 'center' }),
+        body(t, '브랜드 디자이너 · 스튜디오 비프코', { x: t.u(10), y: t.u(62), width: t.u(120), height: t.u(8) }, t.u(3.4), { align: 'center' }),
+        rule(t, { x: t.u(50), y: t.u(80), width: t.u(40), height: t.u(0.4) }),
+      ]),
+    ],
+  },
+  {
+    id: 'print-door-sign',
+    label: '문 안내',
+    category: '인쇄',
+    ...A4,
+    themes: [['sunset', 'sans'], ['mono', 'serif']],
+    build: (t) => [
+      page('안내문', t.palette.bg, [
+        eyebrow(t, 'do not disturb', { x: t.u(10), y: t.u(24), width: t.u(80), height: t.u(6) }, t.u(3), { align: 'center' }),
+        display(t, '회의 중', { x: t.u(10), y: t.u(44), width: t.u(80), height: t.u(28) }, t.u(20), { align: 'center' }),
+        bar(t, { x: t.u(35), y: t.u(84), width: t.u(30), height: t.u(1.2) }),
+        body(t, '잠시 후에 다시 와 주세요.', { x: t.u(10), y: t.u(94), width: t.u(80), height: t.u(8) }, t.u(3.6), { align: 'center' }),
+        label(t, '14:00 까지', { x: t.u(10), y: t.u(108), width: t.u(80), height: t.u(8) }, t.u(4), { align: 'center' }),
+      ]),
+    ],
+  },
+  {
+    id: 'print-shipping-insert',
+    label: '동봉 카드',
+    category: '인쇄',
+    ...CARD,
+    themes: [['paper', 'sans'], ['midnight', 'serif']],
+    build: (t) => [
+      page('카드', t.palette.bg, [
+        blob(t, { x: t.u(136), y: t.u(56), width: t.u(46), height: t.u(46) }, 0.3),
+        display(t, '잘 받으셨나요?', { x: t.u(14), y: t.u(20), width: t.u(110), height: t.u(14) }, t.u(8)),
+        body(t, '포장이 가벼운 것은 보낼 때 덜 버리기 위해서입니다.\n안에 든 것은 하나씩 손으로 확인했습니다.', { x: t.u(14), y: t.u(40), width: t.u(110), height: t.u(18) }, t.u(3.2)),
+        rule(t, { x: t.u(14), y: t.u(66), width: t.u(30), height: t.u(0.3) }),
+        label(t, '@bipko.studio', { x: t.u(14), y: t.u(72), width: t.u(80), height: t.u(8) }, t.u(3.2)),
+      ]),
+    ],
+  },
+  {
+    id: 'print-gift-voucher',
+    label: '상품권',
+    category: '인쇄',
+    ...VOUCHER,
+    themes: [['mint', 'sans'], ['sunset', 'serif']],
+    build: (t) => [
+      page('상품권', t.palette.bg, [
+        panel(t, { x: t.u(6), y: t.u(10), width: t.u(228), height: t.u(80) }, t.u(3), t.palette.accentSoft),
+        eyebrow(t, 'gift voucher', { x: t.u(16), y: t.u(22), width: t.u(80), height: t.u(6) }, t.u(3)),
+        display(t, '50,000', { x: t.u(16), y: t.u(36), width: t.u(90), height: t.u(22) }, t.u(16)),
+        label(t, '원', { x: t.u(78), y: t.u(44), width: t.u(20), height: t.u(14) }, t.u(7)),
+        body(t, '한 번에 모두 쓰지 않아도 됩니다.', { x: t.u(16), y: t.u(66), width: t.u(110), height: t.u(8) }, t.u(3) ),
+        createShape('rectangle', { x: t.u(150), y: t.u(22), width: t.u(0.6), height: t.u(56) }, {
+          fill: { kind: 'solid', color: t.palette.surface },
+          name: '구분선',
+        }),
+        label(t, 'NO. 0001', { x: t.u(164), y: t.u(36), width: t.u(60), height: t.u(8) }, t.u(4)),
+        body(t, '유효기간  2027. 12. 31\n성수동 작은 마당', { x: t.u(164), y: t.u(50), width: t.u(60), height: t.u(14) }, t.u(2.8)),
       ]),
     ],
   },

@@ -1,4 +1,4 @@
-/** Twenty social arrangements: square posts, stories and portrait feeds. */
+/** Twenty-five social arrangements: square posts, stories and portrait feeds. */
 
 import { createShape } from '../../elements.js';
 import { page } from '../../templateBuilders.js';
@@ -362,6 +362,114 @@ export const SOCIAL_LAYOUTS: readonly Layout[] = [
         display(t, 'NEW', { x: t.u(31), y: t.u(24), width: t.u(38), height: t.u(12) }, t.u(8), { align: 'center', color: t.palette.onAccent }),
         display(t, '새로운 기능이\n도착했습니다', { x: t.u(8), y: t.u(57), width: t.u(84), height: t.u(22) }, t.u(7.6), { align: 'center' }),
         body(t, '앱을 열면 바로 쓸 수 있어요.', { x: t.u(8), y: t.u(84), width: t.u(84), height: t.u(8) }, t.u(3.2), { align: 'center' }),
+      ]),
+    ],
+  },
+  {
+    id: 'social-countdown',
+    label: 'D-데이',
+    category: '소셜',
+    ...STORY,
+    themes: [['midnight', 'sans'], ['sunset', 'serif']],
+    build: (t) => [
+      page('스토리', t.palette.bg, [
+        eyebrow(t, 'countdown', { x: t.u(8), y: t.u(16), width: t.u(84), height: t.u(6) }, t.u(3), { align: 'center' }),
+        display(t, 'D-7', { x: t.u(8), y: t.u(30), width: t.u(84), height: t.u(38) }, t.u(30), { align: 'center' }),
+        rule(t, { x: t.u(30), y: t.u(80), width: t.u(40), height: t.u(0.4) }),
+        display(t, '사전 신청 마감', { x: t.u(8), y: t.u(92), width: t.u(84), height: t.u(14) }, t.u(8), { align: 'center' }),
+        body(t, '12월 14일 밤 11시 59분까지', { x: t.u(8), y: t.u(112), width: t.u(84), height: t.u(8) }, t.u(3.2), { align: 'center' }),
+        ...button(t, '신청하기', { x: t.u(26), y: t.u(134), width: t.u(48), height: t.u(12) }, t.u(3.6)),
+      ]),
+    ],
+  },
+  {
+    id: 'social-playlist',
+    label: '플레이리스트',
+    category: '소셜',
+    ...PORTRAIT,
+    themes: [['mono', 'sans'], ['mint', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        eyebrow(t, 'playlist', { x: t.u(9), y: t.u(10), width: t.u(40), height: t.u(5) }, t.u(2.6)),
+        display(t, '밤에 듣는\n다섯 곡', { x: t.u(9), y: t.u(16), width: t.u(80), height: t.u(22) }, t.u(8.4)),
+        rule(t, { x: t.u(9), y: t.u(42), width: t.u(82), height: t.u(0.3) }),
+        ...[
+          { title: '먼 길', artist: '해변의 오후', time: '4:12' },
+          { title: '창가에서', artist: '소리숲', time: '3:48' },
+          { title: '천천히 걷기', artist: '이현', time: '5:02' },
+          { title: '한밤의 버스', artist: '파랑새', time: '3:21' },
+          { title: '다시 처음', artist: '노을상점', time: '4:40' },
+        ].flatMap((track, index) => {
+          const y = t.u(48 + index * 13);
+          return [
+            body(t, String(index + 1).padStart(2, '0'), { x: t.u(9), y: y + t.u(1), width: t.u(8), height: t.u(6) }, t.u(2.8)),
+            label(t, track.title, { x: t.u(19), y, width: t.u(44), height: t.u(6) }, t.u(3.4)),
+            body(t, track.artist, { x: t.u(19), y: y + t.u(6), width: t.u(44), height: t.u(5) }, t.u(2.4)),
+            body(t, track.time, { x: t.u(70), y: y + t.u(1), width: t.u(21), height: t.u(6) }, t.u(2.8), { align: 'right' }),
+          ];
+        }),
+        body(t, '전체 듣기 → 프로필 링크', { x: t.u(9), y: t.u(116), width: t.u(82), height: t.u(7) }, t.u(2.8)),
+      ]),
+    ],
+  },
+  {
+    id: 'social-location',
+    label: '장소 안내',
+    category: '소셜',
+    ...SQUARE,
+    themes: [['mint', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        panel(t, { x: t.u(8), y: t.u(8), width: t.u(84), height: t.u(46) }, t.u(3), t.palette.accentSoft),
+        createShape('ellipse', { x: t.u(44), y: t.u(24), width: t.u(12), height: t.u(12) }, {
+          fill: { kind: 'solid', color: t.palette.accent },
+          name: '위치 표시',
+        }),
+        body(t, '지도 이미지를 올려 주세요', { x: t.u(8), y: t.u(42), width: t.u(84), height: t.u(7) }, t.u(2.6), { align: 'center', color: t.palette.ink }),
+        display(t, '성수동 작은 마당', { x: t.u(9), y: t.u(62), width: t.u(82), height: t.u(12) }, t.u(7)),
+        body(t, '서울 성동구 연무장길 00  2층\n매일 11시 — 20시 · 화요일 휴무', { x: t.u(9), y: t.u(78), width: t.u(82), height: t.u(14) }, t.u(3.2)),
+      ]),
+    ],
+  },
+  {
+    id: 'social-thanks',
+    label: '감사 인사',
+    category: '소셜',
+    ...SQUARE,
+    themes: [['sunset', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        display(t, '10,000', { x: t.u(8), y: t.u(18), width: t.u(84), height: t.u(24) }, t.u(18), { align: 'center', color: t.palette.accent }),
+        body(t, '함께해 주신 분들', { x: t.u(8), y: t.u(46), width: t.u(84), height: t.u(8) }, t.u(3.2), { align: 'center' }),
+        rule(t, { x: t.u(25), y: t.u(58), width: t.u(50), height: t.u(0.3) }),
+        display(t, '고맙습니다', { x: t.u(8), y: t.u(66), width: t.u(84), height: t.u(14) }, t.u(10), { align: 'center' }),
+        body(t, '다음 주에 작은 선물을 준비했어요.', { x: t.u(8), y: t.u(86), width: t.u(84), height: t.u(8) }, t.u(3), { align: 'center' }),
+      ]),
+    ],
+  },
+  {
+    id: 'social-tip-stack',
+    label: '겹친 카드',
+    category: '소셜',
+    ...PORTRAIT,
+    themes: [['midnight', 'serif'], ['mono', 'sans']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        display(t, '오늘의 세 가지', { x: t.u(9), y: t.u(12), width: t.u(80), height: t.u(14) }, t.u(8)),
+        ...[
+          { title: '한 장에 하나만', note: '두 가지를 담으면 둘 다 흐려집니다.' },
+          { title: '여백을 먼저', note: '채우기 전에 비울 곳을 정하세요.' },
+          { title: '끝에서 줄이기', note: '다 만든 뒤 가장 약한 것을 뺍니다.' },
+        ].flatMap((tip, index) => {
+          const y = t.u(36 + index * 27);
+          const x = t.u(8 + index * 4);
+          return [
+            panel(t, { x, y, width: t.u(76), height: t.u(23) }, t.u(2)),
+            display(t, String(index + 1), { x: x + t.u(5), y: y + t.u(5), width: t.u(8), height: t.u(10) }, t.u(6), { color: t.palette.accent }),
+            label(t, tip.title, { x: x + t.u(16), y: y + t.u(5), width: t.u(55), height: t.u(6) }, t.u(3.6)),
+            body(t, tip.note, { x: x + t.u(16), y: y + t.u(12), width: t.u(55), height: t.u(8) }, t.u(2.5)),
+          ];
+        }),
       ]),
     ],
   },

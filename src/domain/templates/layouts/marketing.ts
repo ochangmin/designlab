@@ -1,4 +1,4 @@
-/** Twenty marketing arrangements: banners, link previews and thumbnails. */
+/** Twenty-five marketing arrangements: banners, link previews and thumbnails. */
 
 import { createShape } from '../../elements.js';
 import { page } from '../../templateBuilders.js';
@@ -379,6 +379,105 @@ export const MARKETING_LAYOUTS: readonly Layout[] = [
         display(t, '친구를 초대하면\n둘 다 받아요', { x: t.u(80), y: t.u(24), width: t.u(90), height: t.u(28) }, t.u(9)),
         body(t, '초대 링크로 가입하면 서로에게 한 달이 쌓입니다.', { x: t.u(80), y: t.u(56), width: t.u(84), height: t.u(12) }, t.u(3.2)),
         ...button(t, '초대 링크 받기', { x: t.u(80), y: t.u(74), width: t.u(50), height: t.u(13) }, t.u(3.4)),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-case-study',
+    label: '사례',
+    category: '마케팅',
+    ...OG_CARD,
+    themes: [['paper', 'serif'], ['midnight', 'sans']],
+    build: (t) => [
+      page('링크 카드', t.palette.bg, [
+        eyebrow(t, 'case study', { x: t.u(10), y: t.u(14), width: t.u(60), height: t.u(5) }, t.u(2.4)),
+        display(t, '42분에서\n11분으로', { x: t.u(10), y: t.u(23), width: t.u(110), height: t.u(30) }, t.u(10)),
+        body(t, '한 장을 만들 때마다 처음부터 그리던 팀이, 분류를 고르고 고치는 쪽으로 옮겨 간 뒤의 기록입니다.', { x: t.u(10), y: t.u(58), width: t.u(104), height: t.u(16) }, t.u(3.2)),
+        label(t, '소규모 브랜드 스튜디오', { x: t.u(10), y: t.u(78), width: t.u(104), height: t.u(7) }, t.u(3)),
+        panel(t, { x: t.u(130), y: t.u(14), width: t.u(50), height: t.u(72) }, t.u(3)),
+        eyebrow(t, 'result', { x: t.u(136), y: t.u(22), width: t.u(38), height: t.u(5) }, t.u(2.2)),
+        display(t, '−73%', { x: t.u(136), y: t.u(34), width: t.u(38), height: t.u(14) }, t.u(9), { color: t.palette.accent }),
+        body(t, '제작 시간', { x: t.u(136), y: t.u(54), width: t.u(38), height: t.u(8) }, t.u(2.8)),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-podcast',
+    label: '팟캐스트',
+    category: '마케팅',
+    ...THUMB,
+    themes: [['midnight', 'serif'], ['sunset', 'sans']],
+    build: (t) => [
+      page('썸네일', t.palette.bg, [
+        createShape('ellipse', { x: t.u(14), y: t.u(26), width: t.u(46), height: t.u(46) }, {
+          fill: { kind: 'solid', color: t.palette.accent },
+          name: '회차',
+        }),
+        display(t, '24', { x: t.u(14), y: t.u(40), width: t.u(46), height: t.u(18) }, t.u(12), { align: 'center', color: t.palette.onAccent }),
+        eyebrow(t, 'podcast · ep', { x: t.u(72), y: t.u(22), width: t.u(90), height: t.u(5) }, t.u(2.4)),
+        display(t, '좋은 질문을\n던지는 법', { x: t.u(72), y: t.u(30), width: t.u(92), height: t.u(28) }, t.u(9)),
+        body(t, '게스트 · 김민정  |  48분', { x: t.u(72), y: t.u(64), width: t.u(90), height: t.u(8) }, t.u(3.2)),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-survey',
+    label: '설문 요청',
+    category: '마케팅',
+    ...CARD,
+    themes: [['mint', 'sans'], ['mono', 'serif']],
+    build: (t) => [
+      page('카드', t.palette.bg, [
+        display(t, '3분이면 됩니다', { x: t.u(14), y: t.u(20), width: t.u(120), height: t.u(16) }, t.u(9)),
+        body(t, '쓰면서 불편했던 곳을 알려 주세요. 다음 버전에 그대로 반영합니다.', { x: t.u(14), y: t.u(42), width: t.u(104), height: t.u(14) }, t.u(3.2)),
+        ...[0, 1, 2, 3, 4].map((index) =>
+          createShape('ellipse', { x: t.u(118 + index * 11), y: t.u(42), width: t.u(8), height: t.u(8) }, {
+            fill: { kind: 'solid', color: index < 4 ? t.palette.accent : t.palette.accentSoft },
+            name: '점수',
+          }),
+        ),
+        ...button(t, '설문 열기', { x: t.u(14), y: t.u(66), width: t.u(44), height: t.u(14) }, t.u(3.4)),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-launch-badge',
+    label: '출시 알림',
+    category: '마케팅',
+    ...BANNER,
+    themes: [['mint', 'serif'], ['midnight', 'sans']],
+    build: (t) => [
+      page('배너', t.palette.bg, [
+        createShape('ellipse', { x: t.u(14), y: t.u(26), width: t.u(48), height: t.u(48) }, {
+          fill: { kind: 'solid', color: t.palette.accent },
+          name: '버전',
+        }),
+        display(t, 'v2', { x: t.u(14), y: t.u(38), width: t.u(48), height: t.u(22) }, t.u(14), { align: 'center', color: t.palette.onAccent }),
+        display(t, '새 버전이 나왔습니다', { x: t.u(74), y: t.u(28), width: t.u(150), height: t.u(20) }, t.u(11)),
+        body(t, '템플릿 551종 · PDF 내보내기 · pptx 가져오기', { x: t.u(74), y: t.u(56), width: t.u(150), height: t.u(10) }, t.u(3.6)),
+        ...button(t, '바뀐 점 보기', { x: t.u(238), y: t.u(42), width: t.u(68), height: t.u(18) }, t.u(4)),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-product-shot',
+    label: '제품 소개',
+    category: '마케팅',
+    ...PORTRAIT,
+    themes: [['paper', 'sans'], ['sunset', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        panel(t, { x: t.u(8), y: t.u(8), width: t.u(84), height: t.u(66) }, t.u(3), t.palette.accentSoft),
+        createShape('ellipse', { x: t.u(32), y: t.u(26), width: t.u(36), height: t.u(36) }, {
+          fill: { kind: 'gradient', from: t.palette.surface, to: t.palette.accent, angle: 135 },
+          opacity: 0.9,
+          name: '제품 자리',
+        }),
+        body(t, '제품 사진을 여기로', { x: t.u(8), y: t.u(64), width: t.u(84), height: t.u(7) }, t.u(2.6), { align: 'center', color: t.palette.ink }),
+        display(t, '흑백 머그', { x: t.u(9), y: t.u(82), width: t.u(56), height: t.u(12) }, t.u(7)),
+        body(t, '도자기 · 320ml', { x: t.u(9), y: t.u(96), width: t.u(56), height: t.u(7) }, t.u(2.8)),
+        label(t, '24,000원', { x: t.u(62), y: t.u(84), width: t.u(29), height: t.u(8) }, t.u(4.4), { align: 'right', color: t.palette.accent }),
+        ...button(t, '사러 가기', { x: t.u(9), y: t.u(108), width: t.u(82), height: t.u(12) }, t.u(3.4)),
       ]),
     ],
   },

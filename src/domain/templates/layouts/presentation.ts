@@ -1,4 +1,4 @@
-/** Twenty slide arrangements, all 1920 × 1080. */
+/** Twenty-five slide arrangements, all 1920 × 1080. */
 
 import { createShape } from '../../elements.js';
 import { page } from '../../templateBuilders.js';
@@ -408,6 +408,143 @@ export const PRESENTATION_LAYOUTS: readonly Layout[] = [
           return [
             eyebrow(t, item.kind, { x, y: t.u(60), width: t.u(48), height: t.u(5) }, t.u(2.4)),
             label(t, item.value, { x, y: t.u(67), width: t.u(48), height: t.u(8) }, t.u(3.6)),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-share-bar',
+    label: '점유 비율',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['mint', 'sans'], ['midnight', 'serif']],
+    build: (t) => [
+      page('비율', t.palette.bg, [
+        display(t, '어디에 시간을 썼나', { x: t.u(11), y: t.u(14), width: t.u(120), height: t.u(12) }, t.u(6.5)),
+        ...[
+          { label: '만들기', share: 70, color: t.palette.accent },
+          { label: '고치기', share: 50, color: t.palette.accentSoft },
+          { label: '기다리기', share: 35, color: t.palette.inkSoft },
+        ].flatMap((segment, index, all) => {
+          const before = all.slice(0, index).reduce((sum, item) => sum + item.share, 0);
+          return [
+            createShape('rectangle', { x: t.u(11 + before), y: t.u(40), width: t.u(segment.share), height: t.u(14) }, {
+              fill: { kind: 'solid', color: segment.color },
+              name: '구간',
+            }),
+            createShape('ellipse', { x: t.u(11 + index * 52), y: t.u(66), width: t.u(5), height: t.u(5) }, {
+              fill: { kind: 'solid', color: segment.color },
+              name: '범례 점',
+            }),
+            label(t, `${segment.label}  ${String(Math.round((segment.share / 155) * 100))}%`, { x: t.u(19 + index * 52), y: t.u(65), width: t.u(44), height: t.u(7) }, t.u(3.4)),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-matrix',
+    label: '네 분면',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['mono', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('우선순위', t.palette.bg, [
+        display(t, '무엇을 먼저 할까', { x: t.u(11), y: t.u(10), width: t.u(120), height: t.u(11) }, t.u(6.5)),
+        ...[
+          { title: '지금 한다', note: '중요하고 급한 것', fill: true },
+          { title: '날짜를 잡는다', note: '중요하지만 급하지 않은 것', fill: false },
+          { title: '넘긴다', note: '급하지만 덜 중요한 것', fill: false },
+          { title: '하지 않는다', note: '둘 다 아닌 것', fill: false },
+        ].flatMap((cell, index) => {
+          const x = t.u(24 + (index % 2) * 71);
+          const y = t.u(30 + Math.floor(index / 2) * 31);
+          return [
+            panel(t, { x, y, width: t.u(68), height: t.u(28) }, t.u(2), cell.fill ? t.palette.accent : t.palette.surface),
+            label(t, cell.title, { x: x + t.u(5), y: y + t.u(6), width: t.u(58), height: t.u(7) }, t.u(4), { color: cell.fill ? t.palette.onAccent : t.palette.ink }),
+            body(t, cell.note, { x: x + t.u(5), y: y + t.u(15), width: t.u(58), height: t.u(8) }, t.u(2.8), { color: cell.fill ? t.palette.onAccent : t.palette.inkSoft }),
+          ];
+        }),
+        body(t, '중요도', { x: t.u(11), y: t.u(52), width: t.u(12), height: t.u(6) }, t.u(2.6)),
+        body(t, '급한 정도  →', { x: t.u(24), y: t.u(92), width: t.u(60), height: t.u(6) }, t.u(2.6)),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-checklist',
+    label: '점검표',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['midnight', 'sans'], ['mint', 'serif']],
+    build: (t) => [
+      page('점검', t.palette.bg, [
+        display(t, '내보내기 전 점검', { x: t.u(11), y: t.u(14), width: t.u(120), height: t.u(12) }, t.u(6.5)),
+        ...[
+          '페이지 크기가 맞는가',
+          '글꼴이 모두 들어갔는가',
+          '이미지가 흐리지 않은가',
+          '여백이 잘리지 않는가',
+          '맞춤법을 한 번 더',
+          '파일 이름에 날짜를',
+          '보내는 사람 이름',
+          '되돌릴 방법이 있는가',
+        ].flatMap((item, index) => {
+          const x = t.u(11 + (index % 2) * 80);
+          const y = t.u(38 + Math.floor(index / 2) * 15);
+          return [
+            createShape('rectangle', { x, y, width: t.u(6), height: t.u(6) }, {
+              fill: { kind: 'solid', color: index < 5 ? t.palette.accent : t.palette.accentSoft },
+              radius: t.u(1.5),
+              name: '체크',
+            }),
+            body(t, item, { x: x + t.u(10), y: y + t.u(0.5), width: t.u(64), height: t.u(7) }, t.u(3.2), { color: t.palette.ink }),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-screenshot',
+    label: '화면 소개',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['paper', 'sans'], ['mono', 'serif']],
+    build: (t) => [
+      page('화면', t.palette.bg, [
+        panel(t, { x: t.u(62), y: t.u(16), width: t.u(104), height: t.u(68) }, t.u(2)),
+        body(t, '화면 이미지를 여기로', { x: t.u(62), y: t.u(46), width: t.u(104), height: t.u(8) }, t.u(3), { align: 'center' }),
+        eyebrow(t, 'what changed', { x: t.u(11), y: t.u(22), width: t.u(44), height: t.u(5) }, t.u(2.2)),
+        display(t, '고를 것이\n먼저 보입니다', { x: t.u(11), y: t.u(30), width: t.u(44), height: t.u(24) }, t.u(6)),
+        bar(t, { x: t.u(11), y: t.u(60), width: t.u(10), height: t.u(0.9) }),
+        body(t, '빈 화면 대신 분류를 먼저 보여 주고, 고른 뒤에야 편집기를 엽니다.', { x: t.u(11), y: t.u(66), width: t.u(44), height: t.u(18) }, t.u(2.9)),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-schedule',
+    label: '일정표',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['sunset', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('일정', t.palette.bg, [
+        display(t, '하루 일정', { x: t.u(11), y: t.u(12), width: t.u(100), height: t.u(12) }, t.u(6.5)),
+        ...[
+          { time: '10:00', title: '여는 인사', note: '무엇을 만들고 왔는지' },
+          { time: '10:30', title: '배치 읽기', note: '좋은 배치는 어디가 다른가' },
+          { time: '12:00', title: '점심', note: '' },
+          { time: '13:30', title: '직접 고치기', note: '가져온 파일을 함께' },
+          { time: '16:00', title: '내보내기', note: 'pptx와 PDF로 한 번씩' },
+        ].flatMap((row, index) => {
+          const y = t.u(32 + index * 13);
+          return [
+            label(t, row.time, { x: t.u(11), y, width: t.u(22), height: t.u(7) }, t.u(3.6), { color: t.palette.accent }),
+            label(t, row.title, { x: t.u(38), y, width: t.u(50), height: t.u(7) }, t.u(3.6)),
+            ...(row.note === ''
+              ? []
+              : [body(t, row.note, { x: t.u(92), y: t.u(32.5 + index * 13), width: t.u(74), height: t.u(7) }, t.u(3))]),
+            rule(t, { x: t.u(11), y: y + t.u(10), width: t.u(155), height: t.u(0.2) }),
           ];
         }),
       ]),
