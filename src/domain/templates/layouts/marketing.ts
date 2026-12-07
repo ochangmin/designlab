@@ -1,4 +1,4 @@
-/** Twenty-five marketing arrangements: banners, link previews and thumbnails. */
+/** Thirty marketing arrangements: banners, link previews and thumbnails. */
 
 import { createShape } from '../../elements.js';
 import { page } from '../../templateBuilders.js';
@@ -478,6 +478,128 @@ export const MARKETING_LAYOUTS: readonly Layout[] = [
         body(t, '도자기 · 320ml', { x: t.u(9), y: t.u(96), width: t.u(56), height: t.u(7) }, t.u(2.8)),
         label(t, '24,000원', { x: t.u(62), y: t.u(84), width: t.u(29), height: t.u(8) }, t.u(4.4), { align: 'right', color: t.palette.accent }),
         ...button(t, '사러 가기', { x: t.u(9), y: t.u(108), width: t.u(82), height: t.u(12) }, t.u(3.4)),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-waitlist',
+    label: '대기 명단',
+    category: '마케팅',
+    ...OG_CARD,
+    themes: [['midnight', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('링크 카드', t.palette.bg, [
+        eyebrow(t, 'waitlist', { x: t.u(10), y: t.u(16), width: t.u(60), height: t.u(5) }, t.u(2.4)),
+        display(t, '먼저 써 보실래요?', { x: t.u(10), y: t.u(24), width: t.u(130), height: t.u(16) }, t.u(9.5)),
+        body(t, '준비되는 대로 순서대로 열어 드립니다.', { x: t.u(10), y: t.u(44), width: t.u(120), height: t.u(8) }, t.u(3.2)),
+        panel(t, { x: t.u(10), y: t.u(58), width: t.u(106), height: t.u(14) }, t.u(2)),
+        body(t, 'you@example.com', { x: t.u(16), y: t.u(62), width: t.u(90), height: t.u(7) }, t.u(3.2)),
+        ...button(t, '등록', { x: t.u(122), y: t.u(58), width: t.u(38), height: t.u(14) }, t.u(3.4)),
+        body(t, '지금까지 1,284명', { x: t.u(10), y: t.u(78), width: t.u(100), height: t.u(7) }, t.u(2.8)),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-feature-trio',
+    label: '기능 셋',
+    category: '마케팅',
+    ...BANNER,
+    themes: [['mint', 'sans'], ['mono', 'serif']],
+    build: (t) => [
+      page('배너', t.palette.bg, [
+        ...[
+          { title: '고르고 시작', note: '빈 화면 대신 591가지' },
+          { title: '그대로 내보내기', note: 'PNG · SVG · pptx · PDF' },
+          { title: '다시 가져오기', note: '쪽마다 한 장으로' },
+        ].flatMap((feature, index) => {
+          const x = t.u(16 + index * 100);
+          return [
+            createShape('ellipse', { x, y: t.u(24), width: t.u(14), height: t.u(14) }, {
+              fill: { kind: 'solid', color: index === 0 ? t.palette.accent : t.palette.accentSoft },
+              name: '표시',
+            }),
+            label(t, feature.title, { x, y: t.u(45), width: t.u(84), height: t.u(10) }, t.u(6.5)),
+            body(t, feature.note, { x, y: t.u(60), width: t.u(84), height: t.u(8) }, t.u(3.2)),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-sale-grid',
+    label: '품목별 할인',
+    category: '마케팅',
+    ...PORTRAIT,
+    themes: [['sunset', 'sans'], ['mint', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        display(t, '품목별 할인', { x: t.u(9), y: t.u(10), width: t.u(80), height: t.u(14) }, t.u(7.5)),
+        ...[
+          { name: '머그', off: '30%' },
+          { name: '포스터', off: '25%' },
+          { name: '노트', off: '40%' },
+          { name: '엽서', off: '20%' },
+        ].flatMap((item, index) => {
+          const x = t.u(8 + (index % 2) * 44);
+          const y = t.u(32 + Math.floor(index / 2) * 40);
+          const strong = index === 2;
+          return [
+            panel(t, { x, y, width: t.u(40), height: t.u(34) }, t.u(2), strong ? t.palette.accent : t.palette.surface),
+            display(t, item.off, { x: x + t.u(5), y: y + t.u(8), width: t.u(30), height: t.u(12) }, t.u(7.5), { color: strong ? t.palette.onAccent : t.palette.ink }),
+            body(t, item.name, { x: x + t.u(5), y: y + t.u(22), width: t.u(30), height: t.u(7) }, t.u(3), { color: strong ? t.palette.onAccent : t.palette.inkSoft }),
+          ];
+        }),
+        body(t, '12월 31일까지 · 일부 품목 제외', { x: t.u(9), y: t.u(116), width: t.u(82), height: t.u(7) }, t.u(2.8)),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-how-it-works',
+    label: '쓰는 순서',
+    category: '마케팅',
+    ...THUMB,
+    themes: [['paper', 'sans'], ['midnight', 'serif']],
+    build: (t) => [
+      page('썸네일', t.palette.bg, [
+        display(t, '이렇게 씁니다', { x: t.u(14), y: t.u(14), width: t.u(100), height: t.u(12) }, t.u(6.5)),
+        ...[
+          { title: '고르기', note: '분류에서 하나' },
+          { title: '고치기', note: '글자와 색만' },
+          { title: '내보내기', note: '원하는 형식으로' },
+        ].flatMap((step, index) => {
+          const x = t.u(14 + index * 52);
+          return [
+            createShape('ellipse', { x, y: t.u(40), width: t.u(13), height: t.u(13) }, {
+              fill: { kind: 'solid', color: t.palette.accent },
+              name: '순서',
+            }),
+            label(t, String(index + 1), { x, y: t.u(43), width: t.u(13), height: t.u(7) }, t.u(4), { align: 'center', color: t.palette.onAccent }),
+            label(t, step.title, { x, y: t.u(58), width: t.u(42), height: t.u(7) }, t.u(3.8)),
+            body(t, step.note, { x, y: t.u(67), width: t.u(42), height: t.u(7) }, t.u(2.8)),
+          ];
+        }),
+        ...[0, 1].map((index) =>
+          body(t, '→', { x: t.u(44 + index * 52), y: t.u(42), width: t.u(10), height: t.u(8) }, t.u(4), { align: 'center' }),
+        ),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-guarantee',
+    label: '환불 보장',
+    category: '마케팅',
+    ...CARD,
+    themes: [['mono', 'sans'], ['sunset', 'serif']],
+    build: (t) => [
+      page('카드', t.palette.bg, [
+        createShape('ellipse', { x: t.u(14), y: t.u(26), width: t.u(46), height: t.u(46) }, {
+          fill: { kind: 'solid', color: t.palette.accentSoft },
+          name: '보장',
+        }),
+        display(t, '30', { x: t.u(14), y: t.u(38), width: t.u(46), height: t.u(16) }, t.u(11), { align: 'center' }),
+        body(t, '일', { x: t.u(14), y: t.u(56), width: t.u(46), height: t.u(7) }, t.u(2.8), { align: 'center', color: t.palette.ink }),
+        display(t, '마음에 들지 않으면\n돌려드립니다', { x: t.u(72), y: t.u(28), width: t.u(90), height: t.u(24) }, t.u(7)),
+        body(t, '이유는 묻지 않습니다. 버튼 한 번이면 됩니다.', { x: t.u(72), y: t.u(58), width: t.u(90), height: t.u(14) }, t.u(3.2)),
       ]),
     ],
   },

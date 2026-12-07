@@ -1,4 +1,4 @@
-/** Twenty-five social arrangements: square posts, stories and portrait feeds. */
+/** Thirty social arrangements: square posts, stories and portrait feeds. */
 
 import { createShape } from '../../elements.js';
 import { page } from '../../templateBuilders.js';
@@ -468,6 +468,125 @@ export const SOCIAL_LAYOUTS: readonly Layout[] = [
             display(t, String(index + 1), { x: x + t.u(5), y: y + t.u(5), width: t.u(8), height: t.u(10) }, t.u(6), { color: t.palette.accent }),
             label(t, tip.title, { x: x + t.u(16), y: y + t.u(5), width: t.u(55), height: t.u(6) }, t.u(3.6)),
             body(t, tip.note, { x: x + t.u(16), y: y + t.u(12), width: t.u(55), height: t.u(8) }, t.u(2.5)),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'social-versus',
+    label: '둘 중 하나',
+    category: '소셜',
+    ...SQUARE,
+    themes: [['midnight', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        createShape('rectangle', { x: 0, y: 0, width: t.u(50), height: t.u(100) }, {
+          fill: { kind: 'solid', color: t.palette.accentSoft },
+          name: '왼쪽 면',
+        }),
+        createShape('rectangle', { x: t.u(50), y: 0, width: t.u(50), height: t.u(100) }, {
+          fill: { kind: 'solid', color: t.palette.accent },
+          name: '오른쪽 면',
+        }),
+        display(t, '직접\n그리기', { x: t.u(6), y: t.u(28), width: t.u(38), height: t.u(22) }, t.u(7), { align: 'center', color: t.palette.ink }),
+        display(t, '골라서\n고치기', { x: t.u(56), y: t.u(28), width: t.u(38), height: t.u(22) }, t.u(7), { align: 'center', color: t.palette.onAccent }),
+        body(t, '42분', { x: t.u(6), y: t.u(62), width: t.u(38), height: t.u(8) }, t.u(3.4), { align: 'center', color: t.palette.ink }),
+        body(t, '11분', { x: t.u(56), y: t.u(62), width: t.u(38), height: t.u(8) }, t.u(3.4), { align: 'center', color: t.palette.onAccent }),
+        createShape('ellipse', { x: t.u(42), y: t.u(42), width: t.u(16), height: t.u(16) }, {
+          fill: { kind: 'solid', color: t.palette.surface },
+          name: '가운데',
+        }),
+        label(t, 'VS', { x: t.u(42), y: t.u(47), width: t.u(16), height: t.u(7) }, t.u(4), { align: 'center' }),
+      ]),
+    ],
+  },
+  {
+    id: 'social-pinned-note',
+    label: '메모지',
+    category: '소셜',
+    ...SQUARE,
+    themes: [['mint', 'serif'], ['mono', 'sans']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        createShape('rectangle', { x: t.u(14), y: t.u(18), width: t.u(72), height: t.u(64) }, {
+          fill: { kind: 'solid', color: t.palette.surface },
+          radius: t.u(1),
+          rotation: -3,
+          name: '메모지',
+        }),
+        createShape('rectangle', { x: t.u(42), y: t.u(13), width: t.u(16), height: t.u(6) }, {
+          fill: { kind: 'solid', color: t.palette.accentSoft },
+          rotation: 8,
+          opacity: 0.9,
+          name: '테이프',
+        }),
+        display(t, '잊지 말 것', { x: t.u(22), y: t.u(30), width: t.u(56), height: t.u(12) }, t.u(7), { rotation: -3 }),
+        body(t, '보내기 전에 소리 내어 한 번 읽기.\n읽다가 숨이 차면 문장이 긴 것.', { x: t.u(22), y: t.u(46), width: t.u(56), height: t.u(18) }, t.u(3), { rotation: -3 }),
+        label(t, '— 월요일', { x: t.u(22), y: t.u(68), width: t.u(56), height: t.u(7) }, t.u(3), { rotation: -3 }),
+      ]),
+    ],
+  },
+  {
+    id: 'social-book-quote',
+    label: '책 한 줄',
+    category: '소셜',
+    ...PORTRAIT,
+    themes: [['paper', 'serif'], ['midnight', 'sans']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        eyebrow(t, '12월의 책', { x: t.u(9), y: t.u(12), width: t.u(50), height: t.u(5) }, t.u(2.6)),
+        createShape('rectangle', { x: t.u(9), y: t.u(24), width: t.u(2), height: t.u(58) }, {
+          fill: { kind: 'solid', color: t.palette.accent },
+          radius: t.u(1),
+          name: '책등',
+        }),
+        display(t, '“읽는 사람을\n먼저 정하면\n문장이 짧아진다.”', { x: t.u(18), y: t.u(24), width: t.u(72), height: t.u(42) }, t.u(7)),
+        rule(t, { x: t.u(18), y: t.u(90), width: t.u(40), height: t.u(0.3) }),
+        label(t, '『쓰는 일』 · 이현', { x: t.u(18), y: t.u(96), width: t.u(72), height: t.u(8) }, t.u(3.2)),
+      ]),
+    ],
+  },
+  {
+    id: 'social-week-plan',
+    label: '이번 주',
+    category: '소셜',
+    ...PORTRAIT,
+    themes: [['mono', 'sans'], ['mint', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        display(t, '이번 주', { x: t.u(9), y: t.u(12), width: t.u(80), height: t.u(14) }, t.u(8)),
+        ...['월', '화', '수', '목', '금', '토', '일'].flatMap((day, index) => {
+          const y = t.u(34 + index * 12);
+          const today = index === 2;
+          return [
+            panel(t, { x: t.u(8), y, width: t.u(84), height: t.u(10) }, t.u(1.5), today ? t.palette.accent : t.palette.surface),
+            label(t, day, { x: t.u(14), y: y + t.u(2), width: t.u(10), height: t.u(6) }, t.u(3.4), { color: today ? t.palette.onAccent : t.palette.ink }),
+            body(t, ['정리', '초안', '함께 보기', '고치기', '내보내기', '쉼', '쉼'][index] ?? '', { x: t.u(28), y: y + t.u(2), width: t.u(58), height: t.u(6) }, t.u(2.9), { color: today ? t.palette.onAccent : t.palette.inkSoft }),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'social-link-hub',
+    label: '링크 모음',
+    category: '소셜',
+    ...STORY,
+    themes: [['sunset', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('스토리', t.palette.bg, [
+        createShape('ellipse', { x: t.u(38), y: t.u(14), width: t.u(24), height: t.u(24) }, {
+          fill: { kind: 'solid', color: t.palette.accentSoft },
+          name: '프로필 사진',
+        }),
+        label(t, '@bipko.studio', { x: t.u(8), y: t.u(44), width: t.u(84), height: t.u(8) }, t.u(4), { align: 'center' }),
+        body(t, '디자인 도구를 만듭니다', { x: t.u(8), y: t.u(54), width: t.u(84), height: t.u(8) }, t.u(3), { align: 'center' }),
+        ...['템플릿 둘러보기', '이번 달 소식', '문의하기', '만든 사람'].flatMap((text, index) => {
+          const y = t.u(72 + index * 18);
+          return [
+            panel(t, { x: t.u(16), y, width: t.u(68), height: t.u(13) }, t.u(6.5), index === 0 ? t.palette.accent : t.palette.surface),
+            label(t, text, { x: t.u(16), y: y + t.u(3.5), width: t.u(68), height: t.u(7) }, t.u(3.4), { align: 'center', color: index === 0 ? t.palette.onAccent : t.palette.ink }),
           ];
         }),
       ]),

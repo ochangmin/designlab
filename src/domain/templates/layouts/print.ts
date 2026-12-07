@@ -1,4 +1,4 @@
-/** Twenty-five print arrangements: A4 sheets, posters, cards and tickets. */
+/** Thirty print arrangements: A4 sheets, posters, cards and tickets. */
 
 import { createShape } from '../../elements.js';
 import { page } from '../../templateBuilders.js';
@@ -13,6 +13,8 @@ const BOOKMARK = { width: 600, height: 1800 };
 const POSTCARD = { width: 1748, height: 1240 };
 const NAMETAG = { width: 1050, height: 750 };
 const VOUCHER = { width: 1800, height: 750 };
+const A4_LANDSCAPE = { width: 3508, height: 2480 };
+const RECEIPT = { width: 600, height: 1400 };
 
 /** A named item with its price, the unit a tariff sheet repeats. */
 const priced = (t: Theme, y: number, name: string, note: string, price: string): readonly DesignElement[] => [
@@ -537,6 +539,124 @@ export const PRINT_LAYOUTS: readonly Layout[] = [
         }),
         label(t, 'NO. 0001', { x: t.u(164), y: t.u(36), width: t.u(60), height: t.u(8) }, t.u(4)),
         body(t, '유효기간  2027. 12. 31\n성수동 작은 마당', { x: t.u(164), y: t.u(50), width: t.u(60), height: t.u(14) }, t.u(2.8)),
+      ]),
+    ],
+  },
+  {
+    id: 'print-wifi-card',
+    label: '와이파이 안내',
+    category: '인쇄',
+    ...CARD,
+    themes: [['mono', 'sans'], ['mint', 'serif']],
+    build: (t) => [
+      page('카드', t.palette.bg, [
+        display(t, 'Wi-Fi', { x: t.u(14), y: t.u(16), width: t.u(60), height: t.u(14) }, t.u(8)),
+        rule(t, { x: t.u(14), y: t.u(36), width: t.u(90), height: t.u(0.3) }),
+        eyebrow(t, '네트워크', { x: t.u(14), y: t.u(44), width: t.u(50), height: t.u(5) }, t.u(2.4)),
+        label(t, 'bipko-guest', { x: t.u(14), y: t.u(51), width: t.u(90), height: t.u(8) }, t.u(5)),
+        eyebrow(t, '비밀번호', { x: t.u(14), y: t.u(66), width: t.u(50), height: t.u(5) }, t.u(2.4)),
+        label(t, 'hello2026', { x: t.u(14), y: t.u(73), width: t.u(90), height: t.u(8) }, t.u(5)),
+        panel(t, { x: t.u(120), y: t.u(26), width: t.u(44), height: t.u(44) }, t.u(2), t.palette.accentSoft),
+        body(t, 'QR 코드', { x: t.u(120), y: t.u(44), width: t.u(44), height: t.u(7) }, t.u(2.6), { align: 'center', color: t.palette.ink }),
+      ]),
+    ],
+  },
+  {
+    id: 'print-weekly-planner',
+    label: '주간 계획표',
+    category: '인쇄',
+    ...A4,
+    themes: [['paper', 'sans'], ['mono', 'serif']],
+    build: (t) => [
+      page('계획표', t.palette.bg, [
+        display(t, '한 주 계획', { x: t.u(10), y: t.u(10), width: t.u(60), height: t.u(14) }, t.u(8)),
+        body(t, '주차       .     .     —     .     .', { x: t.u(58), y: t.u(18), width: t.u(32), height: t.u(7) }, t.u(2.4), { align: 'right' }),
+        ...['월', '화', '수', '목', '금', '토 · 일'].flatMap((day, index) => {
+          const y = t.u(32 + index * 17);
+          return [
+            label(t, day, { x: t.u(10), y, width: t.u(16), height: t.u(7) }, t.u(3.6), { color: index > 4 ? t.palette.inkSoft : t.palette.ink }),
+            rule(t, { x: t.u(10), y: y + t.u(12), width: t.u(80), height: t.u(0.2) }),
+            rule(t, { x: t.u(28), y: y + t.u(6), width: t.u(62), height: t.u(0.15) }),
+          ];
+        }),
+        body(t, '빈 줄은 비워 두어도 됩니다.', { x: t.u(10), y: t.u(131), width: t.u(80), height: t.u(6) }, t.u(2.2)),
+      ]),
+    ],
+  },
+  {
+    id: 'print-folded-leaflet',
+    label: '3단 리플릿',
+    category: '인쇄',
+    ...A4_LANDSCAPE,
+    themes: [['midnight', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('리플릿', t.palette.bg, [
+        ...[47, 94].map((x, index) =>
+          createShape('rectangle', { x: t.u(x), y: 0, width: t.u(0.3), height: t.u(100) }, {
+            fill: { kind: 'solid', color: t.palette.accentSoft },
+            name: `접는 선 ${String(index + 1)}`,
+          }),
+        ),
+        eyebrow(t, 'bipko studio', { x: t.u(6), y: t.u(16), width: t.u(35), height: t.u(5) }, t.u(2.4)),
+        display(t, '접어서\n나눠 주는\n안내지', { x: t.u(6), y: t.u(26), width: t.u(35), height: t.u(34) }, t.u(7)),
+        bar(t, { x: t.u(6), y: t.u(68), width: t.u(12), height: t.u(0.8) }),
+        label(t, '무엇을', { x: t.u(53), y: t.u(18), width: t.u(35), height: t.u(7) }, t.u(4)),
+        body(t, '한 장에 한 가지만 담는 도구입니다. 591가지 배치 가운데 하나를 골라 글자만 바꾸면 끝납니다.', { x: t.u(53), y: t.u(28), width: t.u(35), height: t.u(40) }, t.u(2.6)),
+        label(t, '어떻게', { x: t.u(100), y: t.u(18), width: t.u(35), height: t.u(7) }, t.u(4)),
+        body(t, '분류를 고르고, 마음에 드는 것을 열고, 원하는 형식으로 내보냅니다. 가운데 선을 따라 접으면 세 쪽이 됩니다.', { x: t.u(100), y: t.u(28), width: t.u(35), height: t.u(40) }, t.u(2.6)),
+      ]),
+    ],
+  },
+  {
+    id: 'print-receipt',
+    label: '영수증',
+    category: '인쇄',
+    ...RECEIPT,
+    themes: [['mono', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('영수증', t.palette.bg, [
+        display(t, '성수동 작은 마당', { x: t.u(8), y: t.u(14), width: t.u(84), height: t.u(10) }, t.u(5.5), { align: 'center' }),
+        body(t, '2026. 12. 07.  18:24', { x: t.u(8), y: t.u(28), width: t.u(84), height: t.u(6) }, t.u(2.6), { align: 'center' }),
+        rule(t, { x: t.u(8), y: t.u(38), width: t.u(84), height: t.u(0.3) }),
+        ...[
+          { name: '머그 흑백', price: '24,000' },
+          { name: '엽서 묶음', price: '9,000' },
+          { name: '포스터 A2', price: '12,000' },
+          { name: '포장', price: '3,000' },
+        ].flatMap((line, index) => {
+          const y = t.u(46 + index * 14);
+          return [
+            body(t, line.name, { x: t.u(8), y, width: t.u(52), height: t.u(7) }, t.u(3), { color: t.palette.ink }),
+            body(t, line.price, { x: t.u(62), y, width: t.u(30), height: t.u(7) }, t.u(3), { align: 'right', color: t.palette.ink }),
+          ];
+        }),
+        rule(t, { x: t.u(8), y: t.u(108), width: t.u(84), height: t.u(0.3) }),
+        label(t, '합계', { x: t.u(8), y: t.u(116), width: t.u(40), height: t.u(8) }, t.u(4)),
+        label(t, '48,000', { x: t.u(52), y: t.u(116), width: t.u(40), height: t.u(8) }, t.u(4), { align: 'right' }),
+        body(t, '교환은 7일 안에,\n영수증과 함께 와 주세요.', { x: t.u(8), y: t.u(140), width: t.u(84), height: t.u(16) }, t.u(2.6), { align: 'center' }),
+        label(t, '고맙습니다', { x: t.u(8), y: t.u(180), width: t.u(84), height: t.u(8) }, t.u(3.4), { align: 'center' }),
+      ]),
+    ],
+  },
+  {
+    id: 'print-poster-grid',
+    label: '사진 격자 포스터',
+    category: '인쇄',
+    ...POSTER,
+    themes: [['midnight', 'serif'], ['mint', 'sans']],
+    build: (t) => [
+      page('포스터', t.palette.bg, [
+        display(t, '사진전', { x: t.u(8), y: t.u(10), width: t.u(84), height: t.u(14) }, t.u(9)),
+        ...Array.from({ length: 6 }, (_, index) => index).map((index) =>
+          panel(t, {
+            x: t.u(8 + (index % 2) * 44),
+            y: t.u(32 + Math.floor(index / 2) * 34),
+            width: t.u(40),
+            height: t.u(30),
+          }, t.u(1.5), index === 3 ? t.palette.accent : t.palette.accentSoft),
+        ),
+        rule(t, { x: t.u(8), y: t.u(126), width: t.u(84), height: t.u(0.3) }),
+        body(t, '12월 12일 — 28일 · 성수동 작은 마당', { x: t.u(8), y: t.u(132), width: t.u(84), height: t.u(7) }, t.u(3)),
       ]),
     ],
   },

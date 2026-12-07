@@ -1,4 +1,4 @@
-/** Twenty-five slide arrangements, all 1920 × 1080. */
+/** Thirty slide arrangements, all 1920 × 1080. */
 
 import { createShape } from '../../elements.js';
 import { page } from '../../templateBuilders.js';
@@ -547,6 +547,130 @@ export const PRESENTATION_LAYOUTS: readonly Layout[] = [
             rule(t, { x: t.u(11), y: y + t.u(10), width: t.u(155), height: t.u(0.2) }),
           ];
         }),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-funnel',
+    label: '깔때기',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['midnight', 'sans'], ['mint', 'serif']],
+    build: (t) => [
+      page('단계', t.palette.bg, [
+        display(t, '어디서 줄어드나', { x: t.u(11), y: t.u(12), width: t.u(120), height: t.u(12) }, t.u(6.5)),
+        ...[
+          { stage: '방문', value: '12,400', width: 140 },
+          { stage: '가입', value: '3,900', width: 108 },
+          { stage: '첫 디자인', value: '1,750', width: 76 },
+          { stage: '다시 방문', value: '620', width: 44 },
+        ].flatMap((step, index) => {
+          const y = t.u(32 + index * 16);
+          const x = t.u(11 + (155 - step.width) / 2);
+          return [
+            createShape('rectangle', { x, y, width: t.u(step.width), height: t.u(12) }, {
+              fill: { kind: 'solid', color: index === 3 ? t.palette.accent : t.palette.accentSoft },
+              radius: t.u(1),
+              name: '단계',
+            }),
+            label(t, step.stage, { x: x + t.u(5), y: y + t.u(3), width: t.u(40), height: t.u(7) }, t.u(3.4), { color: index === 3 ? t.palette.onAccent : t.palette.ink }),
+            label(t, step.value, { x: x + t.u(step.width - 45), y: y + t.u(3), width: t.u(40), height: t.u(7) }, t.u(3.4), { align: 'right', color: index === 3 ? t.palette.onAccent : t.palette.ink }),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-logo-wall',
+    label: '함께한 곳',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['paper', 'sans'], ['mono', 'serif']],
+    build: (t) => [
+      page('고객사', t.palette.bg, [
+        display(t, '함께한 곳', { x: t.u(11), y: t.u(12), width: t.u(100), height: t.u(12) }, t.u(6.5)),
+        ...Array.from({ length: 8 }, (_, index) => index).flatMap((index) => {
+          const x = t.u(11 + (index % 4) * 39.5);
+          const y = t.u(34 + Math.floor(index / 4) * 28);
+          return [
+            panel(t, { x, y, width: t.u(35), height: t.u(22) }, t.u(2)),
+            body(t, '로고', { x, y: y + t.u(8), width: t.u(35), height: t.u(7) }, t.u(2.8), { align: 'center' }),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-definition',
+    label: '용어 정리',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['mono', 'sans'], ['sunset', 'serif']],
+    build: (t) => [
+      page('용어', t.palette.bg, [
+        display(t, '먼저 맞출 말', { x: t.u(11), y: t.u(12), width: t.u(110), height: t.u(12) }, t.u(6.5)),
+        ...[
+          { term: '배치', note: '글과 그림이 어디에 놓이는지. 색과 서체는 여기에 들어가지 않는다.' },
+          { term: '테마', note: '색과 서체. 배치 하나에 테마를 입혀 여러 장이 나온다.' },
+          { term: '템플릿', note: '배치와 테마가 만나 실제로 열 수 있게 된 한 장.' },
+        ].flatMap((row, index) => {
+          const y = t.u(34 + index * 20);
+          return [
+            label(t, row.term, { x: t.u(11), y, width: t.u(40), height: t.u(8) }, t.u(4.4), { color: t.palette.accent }),
+            body(t, row.note, { x: t.u(56), y, width: t.u(110), height: t.u(14) }, t.u(3.2)),
+            rule(t, { x: t.u(11), y: y + t.u(15), width: t.u(155), height: t.u(0.2) }),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-gantt',
+    label: '일정 막대',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['mint', 'sans'], ['midnight', 'serif']],
+    build: (t) => [
+      page('일정', t.palette.bg, [
+        display(t, '언제 무엇을', { x: t.u(11), y: t.u(10), width: t.u(110), height: t.u(11) }, t.u(6.5)),
+        ...['1월', '2월', '3월', '4월'].map((month, index) =>
+          eyebrow(t, month, { x: t.u(52 + index * 29), y: t.u(30), width: t.u(26), height: t.u(5) }, t.u(2.2)),
+        ),
+        ...[
+          { name: '조사', start: 0, span: 1.2 },
+          { name: '설계', start: 0.8, span: 1.4 },
+          { name: '만들기', start: 1.6, span: 2 },
+          { name: '다듬기', start: 3, span: 1 },
+        ].flatMap((row, index) => {
+          const y = t.u(40 + index * 14);
+          return [
+            label(t, row.name, { x: t.u(11), y: y + t.u(1), width: t.u(36), height: t.u(7) }, t.u(3.4)),
+            createShape('rectangle', { x: t.u(52 + row.start * 29), y, width: t.u(row.span * 29 - 3), height: t.u(9) }, {
+              fill: { kind: 'solid', color: index === 2 ? t.palette.accent : t.palette.accentSoft },
+              radius: t.u(1),
+              name: '기간',
+            }),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-image-full',
+    label: '전면 사진',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['sunset', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('사진', t.palette.bg, [
+        createShape('rectangle', { x: 0, y: 0, width: t.u(177.8), height: t.u(100) }, {
+          fill: { kind: 'solid', color: t.palette.accentSoft },
+          name: '사진 자리',
+        }),
+        body(t, '사진을 여기로 끌어다 놓으세요', { x: t.u(40), y: t.u(22), width: t.u(98), height: t.u(8) }, t.u(3.2), { align: 'center', color: t.palette.ink }),
+        panel(t, { x: t.u(11), y: t.u(58), width: t.u(72), height: t.u(30) }, t.u(2)),
+        display(t, '여름의 기록', { x: t.u(17), y: t.u(64), width: t.u(60), height: t.u(10) }, t.u(6)),
+        body(t, '2026년 7월, 성수동', { x: t.u(17), y: t.u(77), width: t.u(60), height: t.u(7) }, t.u(2.8)),
       ]),
     ],
   },
