@@ -84,8 +84,20 @@ jobs:
       - name: Typecheck and test
         run: npm run check
 
+      # The account server, when one is configured. Both values are read at build
+      # time by Vite, so they are baked into the bundle: the anon key is meant
+      # to be public and is useless without the row-level security policies in
+      # supabase/migrations, but the service_role key must never appear here.
+      #
+      # An unset secret expands to an empty string, which the client reads as
+      # "no server configured" — the site then keeps designs in the browser,
+      # exactly as it does today. So this wiring is safe to land before the
+      # secrets exist, and the site starts offering accounts the moment they do.
       - name: Build
         run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
       - uses: actions/configure-pages@v5
 

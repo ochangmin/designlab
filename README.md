@@ -152,8 +152,12 @@ npx supabase db push
 
 ### 3. 환경변수
 
-로컬 개발은 저장소 루트에 `.env.local`을 만듭니다 (`.gitignore`에 이미
-포함되어 커밋되지 않습니다).
+로컬 개발은 [.env.example](.env.example)을 `.env.local`로 복사해 두 값을
+채웁니다 (`.gitignore`에 이미 포함되어 커밋되지 않습니다).
+
+```bash
+cp .env.example .env.local
+```
 
 ```
 VITE_SUPABASE_URL=https://<프로젝트>.supabase.co
@@ -163,10 +167,24 @@ VITE_SUPABASE_ANON_KEY=<anon public 키>
 브랜드를 BIPKO 하우스 아이덴티티로 바꾸려면 `VITE_BRAND=bipko`를 더합니다. 기본값은
 독립 브랜드(`studio`)이고, 자세한 내용은 [BRAND.md](BRAND.md)에 있습니다.
 
-GitHub Pages 배포에도 넣으려면 저장소 Settings → Secrets and variables →
-Actions에 같은 이름으로 등록하고, `.github/workflows/pages.yml`의 빌드 단계에
-`env:`로 전달해야 합니다. anon 키는 공개되어도 되는 값이지만, 빌드 결과물에
-포함되므로 이를 알고 쓰는 편이 좋습니다.
+GitHub Pages 배포는 저장소 Settings → Secrets and variables → Actions →
+Repository secrets에 **같은 이름 그대로** 두 개를 등록하기만 하면 됩니다.
+워크플로의 빌드 단계는 이미 그 이름으로 값을 받아갑니다.
+
+| 이름 | 값 |
+| --- | --- |
+| `VITE_SUPABASE_URL` | `https://<프로젝트>.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | anon public 키 |
+
+등록하지 않아도 배포는 그대로 성공합니다. 등록되지 않은 secret은 빈 문자열로
+전달되고, 클라이언트는 그것을 "계정 서버 없음"으로 읽어 지금처럼 브라우저에만
+저장하는 사이트가 됩니다. 등록한 다음 배포가 한 번 돌면 그때부터 로그인이
+열립니다 — 되돌리려면 secret을 지우고 다시 배포하면 됩니다.
+
+anon 키는 공개되어도 되는 값이고 빌드 결과물에 그대로 들어갑니다. 키를 지키는
+것은 비밀이 아니라 `supabase/migrations/`의 RLS 정책입니다. 반대로
+`service_role` 키는 모든 정책을 건너뛰므로 **여기에도, 번들에도 들어가면 안
+됩니다.**
 
 ### 4. Google 로그인
 
@@ -195,7 +213,12 @@ Supabase의 Authentication → URL Configuration에서 Site URL과 Redirect URLs
 ```
 http://localhost:5173
 https://ochangmin.github.io/designlab/
+https://ochangmin.github.io/designlab/**
 ```
+
+앱은 돌아올 주소로 현재 경로를 그대로 씁니다. 마지막 와일드카드 항목은 누군가
+`/designlab/index.html`처럼 다른 경로로 들어왔을 때를 위한 것입니다 — 없으면 그
+경우에만 로그인이 "redirect_uri mismatch"로 거부됩니다.
 
 ### 7. 첫 관리자
 
