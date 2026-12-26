@@ -73,8 +73,13 @@ export const withAssets = (projects: ProjectStore, assets: AssetStore): ProjectS
   remove: (id: DesignId): Promise<Result<void, StudioError>> => projects.remove(id),
 });
 
-const localStore = withAssets(localProjects, localAssets);
-const remoteStore = withAssets(supabaseProjects, remoteAssets);
+/**
+ * The two stores as the app actually uses them. Exported because moving work
+ * from one to the other (`migrateProjects.ts`) is the one job that has to hold
+ * both at once; everything else takes the one `chooseProjectStore` hands it.
+ */
+export const localStore = withAssets(localProjects, localAssets);
+export const remoteStore = withAssets(supabaseProjects, remoteAssets);
 
 /**
  * One owner of the choice. A signed-in member whose account is in good

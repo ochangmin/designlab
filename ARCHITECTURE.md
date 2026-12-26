@@ -46,6 +46,7 @@ Node에서 그대로 테스트됩니다.
 | `application/projectStore.ts` | 디자인이 어디에 저장되는가 |
 | `application/assetStore.ts` | 이미지 바이트가 어디에 저장되는가, 그리고 그 키 |
 | `application/designAssets.ts` | 바이트가 문서를 떠나고 돌아오는 세 지점 |
+| `application/migrateProjects.ts` | 로컬 작업을 계정으로 옮기는 절차 |
 | `application/projectRepository.ts` | 로컬 저장소 키 형식 |
 | `application/supabase/` | Supabase SDK와 닿는 모든 코드 |
 | `ui/ElementRenderer.tsx` | 요소를 화면에 그리는 방법 |
@@ -74,6 +75,13 @@ SVG 렌더러는 `<tspan>`으로 그립니다. 브라우저의 자동 줄바꿈�
 되고, **내보낼** 때 다시 데이터 URL로 들어갑니다. 세 번째가 필요한 이유는 SVG와
 `.designlab.json`이 앱을 떠난 뒤에도 혼자 읽혀야 하기 때문입니다. 그래서 세 렌더러는
 여전히 `element.src` 하나만 읽고, 이미지 저장소라는 것이 있는지 모릅니다.
+
+두 저장소를 동시에 쥐는 곳은 `application/migrateProjects.ts` 하나뿐입니다. 로그인
+전에 만든 작업을 계정으로 옮기는 일이고, `load` 다음에 `save`가 아닌 이유는 이미지에
+있습니다 — 열려 있는 문서는 **로컬** 저장소가 만든 blob URL을 들고 있어서, 그대로
+저장하면 아무에게도 의미 없는 주소가 서버에 적힙니다. 그래서 문서를 먼저 인라인해
+바이트를 안으로 넣고, 원격 저장이 그것을 회원의 버킷에 파일링합니다. 포트는 인자로
+받으므로(`MigrationPorts`) 이 절차 자체가 테스트에서 검사됩니다.
 
 인증도 같은 모양입니다. `application/auth/authPort.ts`가 이 앱의 어휘로 계약을
 적고, `application/supabase/`만 SDK를 만집니다. 이 경계는 설명이 아니라 검사입니다

@@ -8,6 +8,12 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 
+import {
+  describeMigration,
+  firstFailure,
+  migrateLocalProjects,
+  pendingMigration,
+} from '../application/migrateProjects.js';
 import type { ProjectSummary } from '../application/projectStore.js';
 import { AccountMenu } from './auth/AccountMenu.js';
 import { useProjectStore } from './authContext.js';
@@ -71,6 +77,7 @@ export const Dashboard = ({ measure, onOpen, onOpenAuth, onOpenMembers }: Dashbo
   const projectStore = useProjectStore();
   const [refreshToken, setRefreshToken] = useState(0);
   const [message, setMessage] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [pendingImport, setPendingImport] = useState<ImportOutcome | null>(null);
   const [templateFilter, setTemplateFilter] = useState<TemplateFilter>('전체');
   const [shown, setShown] = useState(TEMPLATE_PAGE);
@@ -99,6 +106,40 @@ export const Dashboard = ({ measure, onOpen, onOpenAuth, onOpenMembers }: Dashbo
 
   const projects = listing.projects;
   const storageNotice = listing.notice;
+
+  // Work made before signing in stays in this browser; signing in only changes
+  // which store answers. Offered rather than done automatically, because it
+  // uploads this person's images to their account.
+  const [waiting, setWaiting] = useState<readonly ProjectSummary[]>([]);
+  const [declined, setDeclined] = useState(false);
+  const [moving, setMoving] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    if (projectStore.kind === 'remote') {
+      void pendingMigration().then((result) => {
+        // A store that cannot be read is not a migration problem to announce —
+        // the project list above already says so in its own words.
+        if (!cancelled) setWaiting(result.ok ? result.value : []);
+      });
+    } else {
+      setWaiting([]);
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [projectStore, refreshToken]);
+
+  const moveToAccount = async (): Promise<void> => {
+    setMoving(true);
+    const report = await migrateLocalProjects(waiting);
+    setMoving(false);
+    setNotice(describeMigration(report));
+    const failure = firstFailure(report);
+    setMessage(failure === null ? null : describeError(failure));
+    // Re-reads both lists: whatever arrived stops being pending, so the offer
+    // disappears on its own once there is nothing left to move.
+    setRefreshToken((token) => token + 1);
+  };
 
   // Only the chosen category, and only a page of it at a time: the catalogue
   // is large enough that rendering all of it would cost a visible pause.
@@ -197,10 +238,43 @@ export const Dashboard = ({ measure, onOpen, onOpenAuth, onOpenMembers }: Dashbo
           {message}
         </p>
       )}
+      {notice !== null && (
+        <p className="banner" role="status">
+          {notice}
+        </p>
+      )}
       {storageNotice !== null && (
         <p className="banner" role="status">
           {storageNotice}
         </p>
+      )}
+      {waiting.length > 0 && !declined && (
+        <div className="banner import-notice" role="status">
+          <strong>이 브라우저에만 있는 디자인이 {waiting.length}개 있습니다.</strong>
+          <ul>
+            {waiting.slice(0, 5).map((summary) => (
+              <li key={summary.id}>{summary.name}</li>
+            ))}
+            {waiting.length > 5 && <li>…외 {waiting.length - 5}개</li>}
+          </ul>
+          <div className="button-row">
+            <button
+              type="button"
+              className="button button--primary"
+              disabled={moving}
+              onClick={() => void moveToAccount()}
+            >
+              {moving ? '가져오는 중…' : '계정으로 가져오기'}
+            </button>
+            <button type="button" className="button" disabled={moving} onClick={() => setDeclined(true)}>
+              나중에
+            </button>
+          </div>
+          <p className="panel-note">
+            계정으로 가져오면 다른 기기에서도 열립니다. 업로드한 이미지도 함께 올라갑니다. 브라우저의
+            원본은 지우지 않으므로, 확인한 뒤 로그아웃 상태에서 직접 지우시면 됩니다.
+          </p>
+        </div>
       )}
       {pendingImport !== null && (
         <div className="banner import-notice" role="status">
