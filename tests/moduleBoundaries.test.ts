@@ -71,6 +71,18 @@ describe('module boundaries', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('reaches sharing through its port, not the share adapter', () => {
+    // `shareLinks.ts` owns what a share link is and which implementation
+    // answers it. A screen naming the adapter would be a second place that
+    // decides sharing is a Supabase feature.
+    const offenders = FILES.filter(
+      (file) =>
+        !file.path.startsWith('application/') &&
+        importsOf(file.text).some((specifier) => specifier.includes('supabase/shareAdapter')),
+    ).map((file) => file.path);
+    expect(offenders).toEqual([]);
+  });
+
   it('reaches storage through the project store, not the repository', () => {
     // `projectStore.ts` adapts the local repository; every screen must go
     // through the port so the remote store is never bypassed. `App.tsx` may

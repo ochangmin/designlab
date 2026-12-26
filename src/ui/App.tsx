@@ -16,6 +16,7 @@ import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { AccountStore } from '../application/auth/accountStore.js';
 import { EditorStore } from '../application/editorStore.js';
 import { rememberLastOpened } from '../application/projectRepository.js';
+import { sharedIdIn, withoutShareParam } from '../application/shareLinks.js';
 import { supabaseAuth } from '../application/supabase/authAdapter.js';
 import { isAdmin } from '../domain/account.js';
 import type { Design } from '../domain/document.js';
@@ -25,6 +26,7 @@ import { AuthDialog } from './auth/AuthDialog.js';
 import { AccountContext, useAccountState, useProjectStore } from './authContext.js';
 import { Dashboard } from './Dashboard.js';
 import { Editor } from './editor/Editor.js';
+import { SharedView } from './SharedView.js';
 import { MeasureContext, StoreContext } from './storeContext.js';
 import { startViewTransition } from './viewTransition.js';
 
@@ -89,10 +91,30 @@ export const App = (): ReactElement => {
   const measure = useMemo(() => createCanvasMeasure(), []);
   const account = useMemo(() => new AccountStore(supabaseAuth), []);
 
+  // Read once, from the address the page was opened with. A share link is a
+  // different thing to be looking at, not a screen inside the app: it has no
+  // editor store behind it and nothing it shows can be edited, so it is
+  // decided here rather than inside the shell's view state.
+  const shared = useMemo(() => sharedIdIn(globalThis.location.search), []);
+
   useEffect(() => {
     void account.start();
     return () => account.stop();
   }, [account]);
+
+  if (shared !== null) {
+    return (
+      <MeasureContext.Provider value={measure}>
+        <SharedView
+          designId={shared}
+          measure={measure}
+          onLeave={() => {
+            globalThis.location.href = withoutShareParam(globalThis.location.href);
+          }}
+        />
+      </MeasureContext.Provider>
+    );
+  }
 
   return (
     <MeasureContext.Provider value={measure}>

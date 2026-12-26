@@ -5,6 +5,7 @@ import { useState, type ReactElement } from 'react';
 import { Wordmark } from '../Wordmark.js';
 import { useEditorState, useStore } from '../storeContext.js';
 import { ExportDialog } from './ExportDialog.js';
+import { ShareDialog } from './ShareDialog.js';
 
 const savedLabel = (dirty: boolean, saveFailed: boolean, savedAt: number | null): string => {
   // A refused write is not a write in progress. Saying "저장 중…" after one has
@@ -25,6 +26,7 @@ export const TopBar = ({ onExit }: TopBarProps): ReactElement => {
   const store = useStore();
   const state = useEditorState();
   const [exporting, setExporting] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   return (
     <header className="topbar">
@@ -84,12 +86,16 @@ export const TopBar = ({ onExit }: TopBarProps): ReactElement => {
         <button type="button" className="button" onClick={() => store.addPage()}>
           + 페이지
         </button>
+        <button type="button" className="button" onClick={() => setSharing(true)}>
+          공유
+        </button>
         <button type="button" className="button button--primary" onClick={() => setExporting(true)}>
           내보내기
         </button>
       </div>
 
       {exporting && <ExportDialog onClose={() => setExporting(false)} />}
+      {sharing && <ShareDialog onClose={() => setSharing(false)} />}
     </header>
   );
 };

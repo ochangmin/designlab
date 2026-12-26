@@ -1843,3 +1843,91 @@ h3 {
     width: 252px;
   }
 }
+
+/* ───────────────────────────────────────── a design somebody published ── */
+
+.shared {
+  min-height: 100vh;
+  background: var(--canvas);
+}
+
+.shared__bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 28px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.shared__bar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Says what this page is before anything is read into it: a visitor should not
+   have to discover by trying that nothing here can be changed. */
+.shared__badge {
+  padding: 3px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.shared__body {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 28px 80px;
+}
+
+.shared__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+}
+
+.shared__meta {
+  margin: 4px 0 24px;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.shared__pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.shared__pages .page-preview {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+}
+
+.shared__message {
+  padding: 64px 0;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.shared__message h1 {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .shared__bar,
+  .shared__body {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}

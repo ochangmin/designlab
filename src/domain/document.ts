@@ -104,7 +104,12 @@ export type ImageFit = 'cover' | 'contain' | 'fill';
 
 export interface ImageElement extends ElementBase {
   readonly type: 'image';
-  /** A data URL or an absolute URL. Kept verbatim; never rewritten. */
+  /**
+   * Where the picture comes from: a data URL, an absolute URL, an
+   * `asset:<key>` reference to the image store, or a blob URL minted for one.
+   * The domain never interprets it — `application/designAssets.ts` owns the
+   * rewriting between those spellings.
+   */
   readonly src: string;
   readonly fit: ImageFit;
   readonly radius: number;

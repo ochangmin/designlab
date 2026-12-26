@@ -47,6 +47,7 @@ Node에서 그대로 테스트됩니다.
 | `application/assetStore.ts` | 이미지 바이트가 어디에 저장되는가, 그리고 그 키 |
 | `application/designAssets.ts` | 바이트가 문서를 떠나고 돌아오는 세 지점 |
 | `application/migrateProjects.ts` | 로컬 작업을 계정으로 옮기는 절차 |
+| `application/shareLinks.ts` | 공유 링크가 무엇이고 주소가 어떻게 생겼는가 |
 | `application/projectRepository.ts` | 로컬 저장소 키 형식 |
 | `application/supabase/` | Supabase SDK와 닿는 모든 코드 |
 | `ui/ElementRenderer.tsx` | 요소를 화면에 그리는 방법 |
@@ -82,6 +83,20 @@ SVG 렌더러는 `<tspan>`으로 그립니다. 브라우저의 자동 줄바꿈�
 저장하면 아무에게도 의미 없는 주소가 서버에 적힙니다. 그래서 문서를 먼저 인라인해
 바이트를 안으로 넣고, 원격 저장이 그것을 회원의 버킷에 파일링합니다. 포트는 인자로
 받으므로(`MigrationPorts`) 이 절차 자체가 테스트에서 검사됩니다.
+
+공유 링크도 이 세 지점 위에 그대로 올라갑니다. 방문자는 세션이 없으므로 이미지가
+어느 폴더에 있는지 알 방법이 **공유된 행이 적어 둔 소유자 id뿐**입니다. 그래서
+`application/shareLinks.ts`의 `openSharedDesign`은 행을 먼저 읽고, 그 소유자로 만든
+읽기 전용 저장소로 평소와 똑같이 hydrate합니다 — 참조를 되돌리는 코드도, blob URL도,
+없는 이미지 자리에 그리는 회색 블록도 에디터와 같은 것입니다. 소유자를 인자로 받는
+덕분에 이 절차 역시 테스트 아래 있습니다.
+
+바이트 쪽에는 한 가지가 더 필요했습니다. 버킷은 비공개이고 정책은 `auth.uid()`를
+읽으므로, 로그인하지 않은 방문자에게는 사진이 한 장도 보이지 않습니다. 그래서 저장할
+때 문서가 참조하는 키 목록을 `designs.asset_keys`에 함께 적고, 0003의 정책이 "공개된
+디자인이 이 객체를 가리키는가"를 그 칼럼으로 묻습니다. 폴더를 여는 것이 아니라
+**객체 하나하나를 이름으로** 들여보내는 것이라, 공유를 중단하면 같은 문장으로 그
+이미지들도 함께 닫힙니다.
 
 인증도 같은 모양입니다. `application/auth/authPort.ts`가 이 앱의 어휘로 계약을
 적고, `application/supabase/`만 SDK를 만집니다. 이 경계는 설명이 아니라 검사입니다

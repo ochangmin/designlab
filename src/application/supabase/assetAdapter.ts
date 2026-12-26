@@ -85,3 +85,36 @@ export const supabaseAssets: AssetBackend = {
     });
   },
 };
+
+/**
+ * Read-only bytes from one member's folder, for a visitor following a share
+ * link. The owner is named by the shared design's own row rather than by a
+ * session, because there may not be one: the policy `assets_read_shared` in
+ * migration 0003 admits each object on its own, by name, for as long as some
+ * published design refers to it.
+ *
+ * Writing is refused rather than left to the policy: a visitor has no folder
+ * of their own to write to, and saying so here keeps the refusal readable.
+ */
+export const sharedAssetBackend = (owner: string): AssetBackend => ({
+  kind: 'remote',
+
+  put: async (): Promise<Result<void, StudioError>> =>
+    err({ kind: 'permission-denied', action: '공유된 디자인에 이미지 추가' }),
+
+  get: async (key: AssetKey): Promise<Result<AssetBytes, StudioError>> => {
+    const client = supabase();
+    if (!client) return err({ kind: 'auth-not-configured' });
+
+    const { data, error } = await client.storage.from(BUCKET).download(`${owner}/${key}`);
+    if (error) {
+      return err(isMissing(error.message) ? { kind: 'asset-missing', assetKey: key } : unavailable(error.message));
+    }
+    if (data === null) return err({ kind: 'asset-missing', assetKey: key });
+
+    return ok({
+      mediaType: data.type === '' ? mediaTypeOfKey(key) : data.type,
+      bytes: new Uint8Array(await data.arrayBuffer()),
+    });
+  },
+});

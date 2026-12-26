@@ -31,7 +31,7 @@ export const useAccountState = (): AccountState => {
  * Whether this person's work goes to the server. Derived once: the documents
  * and the image bytes behind them must never end up in different places.
  */
-const useRemoteStorage = (): boolean => {
+export const useRemoteStorage = (): boolean => {
   const { status, profile } = useAccountState();
   return status === 'signed-in' && canEditRemotely(profile);
 };

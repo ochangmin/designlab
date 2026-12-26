@@ -8,6 +8,7 @@
  * document to show a name and a size.
  */
 
+import { collectAssetKeys } from '../../domain/assetRefs.js';
 import { parseDesign } from '../../domain/parse.js';
 import { err, ok, type Result } from '../../domain/result.js';
 import type { Design, DesignId } from '../../domain/document.js';
@@ -86,8 +87,15 @@ export const supabaseProjects: ProjectStore = {
         height: design.height,
         page_count: design.pages.length,
         document: design,
+        // Denormalised so the assets bucket policy can join against it. The
+        // document reaching this point has already been dehydrated, so these
+        // are the keys of the objects a share link would have to admit.
+        asset_keys: collectAssetKeys(design),
         updated_at: new Date(design.updatedAt).toISOString(),
       },
+      // `visibility` is deliberately absent: an upsert updates only the
+      // columns it names, so saving a design never republishes or withdraws
+      // one. Sharing is changed in one place, by shareAdapter.
       { onConflict: 'id' },
     );
     // Row-level security answers a write by somebody else's account with a
