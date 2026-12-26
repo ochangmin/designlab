@@ -33,6 +33,17 @@ const unavailable = (detail: string): StudioError => ({ kind: 'storage-unavailab
 const reasonOf = (error: DOMException | null, fallback: string): string =>
   error?.message !== undefined && error.message !== '' ? error.message : fallback;
 
+/**
+ * How long to wait for the database to open before calling it unavailable.
+ *
+ * An open request does not always fail: queued behind a `deleteDatabase` that
+ * is itself waiting for a connection to close, it fires no event at all, ever.
+ * Without this the promise would never settle, so the save would hang instead
+ * of reporting — and a save that never finishes and never explains itself is
+ * the one outcome this codebase refuses to produce.
+ */
+const OPEN_TIMEOUT_MS = 10_000;
+
 let opened: Promise<Result<IDBDatabase, StudioError>> | null = null;
 
 const open = (): Promise<Result<IDBDatabase, StudioError>> => {
@@ -51,13 +62,31 @@ const open = (): Promise<Result<IDBDatabase, StudioError>> => {
       return;
     }
 
+    let settled = false;
+    const stalled = globalThis.setTimeout(() => {
+      settled = true;
+      resolve(err(unavailable('저장소가 응답하지 않습니다 — 이 사이트의 다른 탭을 닫고 새로고침해 주세요')));
+    }, OPEN_TIMEOUT_MS);
+
+    const settle = (result: Result<IDBDatabase, StudioError>): void => {
+      if (settled) {
+        // The open arrived after we gave up on it. Let go of the connection:
+        // holding one nothing can reach is what blocks the next open.
+        if (result.ok) result.value.close();
+        return;
+      }
+      settled = true;
+      globalThis.clearTimeout(stalled);
+      resolve(result);
+    };
+
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'key' });
     };
-    request.onerror = () => resolve(err(unavailable(reasonOf(request.error, '저장소를 열 수 없습니다'))));
-    request.onblocked = () => resolve(err(unavailable('다른 탭이 저장소를 잡고 있습니다')));
-    request.onsuccess = () => resolve(ok(request.result));
+    request.onerror = () => settle(err(unavailable(reasonOf(request.error, '저장소를 열 수 없습니다'))));
+    request.onblocked = () => settle(err(unavailable('다른 탭이 저장소를 잡고 있습니다')));
+    request.onsuccess = () => settle(ok(request.result));
   });
 
   return opened.then((result) => {

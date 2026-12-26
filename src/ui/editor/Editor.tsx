@@ -34,6 +34,7 @@ export const Editor = ({ onExit }: EditorProps): ReactElement => {
         if (cancelled) return;
         if (!result.ok) {
           store.reportError(result.error);
+          store.markSaveFailed();
           return;
         }
         store.markSaved();

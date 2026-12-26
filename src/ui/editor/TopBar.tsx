@@ -6,7 +6,10 @@ import { Wordmark } from '../Wordmark.js';
 import { useEditorState, useStore } from '../storeContext.js';
 import { ExportDialog } from './ExportDialog.js';
 
-const savedLabel = (dirty: boolean, savedAt: number | null): string => {
+const savedLabel = (dirty: boolean, saveFailed: boolean, savedAt: number | null): string => {
+  // A refused write is not a write in progress. Saying "저장 중…" after one has
+  // failed is the status lying about where the work is.
+  if (saveFailed) return '저장 실패';
   if (dirty) return '저장 중…';
   if (savedAt === null) return '저장 안 됨';
   const seconds = Math.round((Date.now() - savedAt) / 1000);
@@ -38,10 +41,10 @@ export const TopBar = ({ onExit }: TopBarProps): ReactElement => {
         />
         <span className="topbar__status">
           <span
-            className={`topbar__status-dot${state.dirty ? ' topbar__status-dot--pending' : ''}`}
+            className={`topbar__status-dot${state.dirty || state.saveFailed ? ' topbar__status-dot--pending' : ''}`}
             aria-hidden="true"
           />
-          {savedLabel(state.dirty, state.savedAt)}
+          {savedLabel(state.dirty, state.saveFailed, state.savedAt)}
         </span>
       </div>
 

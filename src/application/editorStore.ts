@@ -73,6 +73,8 @@ export interface EditorState {
   readonly past: readonly Design[];
   readonly future: readonly Design[];
   readonly dirty: boolean;
+  /** The last write was refused. Dirty says a write is owed; this says it failed. */
+  readonly saveFailed: boolean;
   readonly savedAt: number | null;
   readonly notice: Notice | null;
 }
@@ -106,6 +108,7 @@ export class EditorStore {
       past: [],
       future: [],
       dirty: false,
+      saveFailed: false,
       savedAt: null,
       notice: null,
     };
@@ -182,7 +185,15 @@ export class EditorStore {
 
   setPalette = (palette: readonly string[]): void => this.#commit(setPalette(this.#state.design, palette));
 
-  markSaved = (): void => this.#set({ dirty: false, savedAt: Date.now() });
+  markSaved = (): void => this.#set({ dirty: false, saveFailed: false, savedAt: Date.now() });
+
+  /**
+   * A write came back refused. Recorded separately from `dirty` because the
+   * two mean different things to a reader: still owed, versus tried and
+   * failed. Cleared only by a write that succeeds — editing again does not
+   * make the work any more saved than it was.
+   */
+  markSaveFailed = (): void => this.#set({ saveFailed: true });
 
   // ------------------------------------------------------------------- pages
 
