@@ -124,3 +124,41 @@ export const supabaseProjects: ProjectStore = {
     return ok(undefined);
   },
 };
+
+/** PostgREST caps a plain select; the sweep asks for pages until one is short. */
+const DOCUMENT_PAGE = 200;
+
+/**
+ * Every document the member has, for deciding which stored images are still
+ * referred to.
+ *
+ * Paginated explicitly rather than left to one `select`, because a default
+ * row cap is silent: a member past it would get a short list with no error,
+ * and a short list is exactly what would make their images look unused.
+ */
+export const allRemoteDocuments = async (): Promise<Result<readonly Design[], StudioError>> => {
+  const client = supabase();
+  if (!client) return err({ kind: 'auth-not-configured' });
+
+  const designs: Design[] = [];
+  for (let from = 0; ; from += DOCUMENT_PAGE) {
+    const { data, error } = await client
+      .from('designs')
+      .select('document')
+      .order('id', { ascending: true })
+      .range(from, from + DOCUMENT_PAGE - 1);
+    if (error) return err(unavailable(error.message));
+    const page = data ?? [];
+
+    for (const row of page) {
+      const parsed = parseDesign((row as { document: unknown }).document);
+      // One document we cannot read stops the caller: its images would be
+      // invisible, and invisible is indistinguishable from unreferenced.
+      if (!parsed.ok) return parsed;
+      designs.push(parsed.value);
+    }
+
+    if (page.length < DOCUMENT_PAGE) break;
+  }
+  return ok(designs);
+};

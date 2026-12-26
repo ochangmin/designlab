@@ -26,6 +26,7 @@ import { parseDesignJson } from '../domain/parse.js';
 import type { ImportOutcome } from '../domain/pptxImport.js';
 import { FONTS, SIZE_PRESETS } from '../domain/presets.js';
 import { createBlankDesign, TEMPLATES, type TemplateCategory } from '../domain/templates.js';
+import { StorageSection } from './StorageSection.js';
 import { TemplateThumb } from './TemplateThumb.js';
 import type { Design } from '../domain/document.js';
 import type { MeasureText } from '../domain/textLayout.js';
@@ -509,6 +510,8 @@ export const Dashboard = ({ measure, onOpen, onOpenAuth, onOpenMembers }: Dashbo
           </ul>
         )}
       </section>
+
+      <StorageSection />
     </div>
   );
 };

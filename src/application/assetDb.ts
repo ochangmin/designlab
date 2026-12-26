@@ -16,16 +16,21 @@ import type { AssetBytes, AssetKey } from '../domain/assetRefs.js';
 import { mediaTypeOfKey } from '../domain/assetRefs.js';
 import type { StudioError } from '../domain/errors.js';
 import { err, ok, type Result } from '../domain/result.js';
-import type { AssetBackend } from './assetStore.js';
+import type { AssetBackend, AssetShelf, ShelvedAsset } from './assetStore.js';
 
 const DB_NAME = 'bipko-studio-assets';
-const DB_VERSION = 1;
+// 2 adds `storedAt`. The store's shape is unchanged, so the upgrade creates
+// nothing and drops nothing; records written by version 1 simply have no date,
+// which `list` reports as `null` rather than guessing one.
+const DB_VERSION = 2;
 const STORE = 'assets';
 
 interface StoredRecord {
   readonly key: AssetKey;
   readonly mediaType: string;
   readonly bytes: Uint8Array;
+  /** When this object was filed. Absent in records written before version 2. */
+  readonly storedAt?: number;
 }
 
 const unavailable = (detail: string): StudioError => ({ kind: 'storage-unavailable', detail });
@@ -113,7 +118,14 @@ export const indexedDbAssets: AssetBackend = {
         return;
       }
 
-      const record: StoredRecord = { key, mediaType: asset.mediaType, bytes: asset.bytes };
+      const record: StoredRecord = {
+        key,
+        mediaType: asset.mediaType,
+        bytes: asset.bytes,
+        // Re-filing the same content address refreshes the date, which is
+        // what the sweep's grace period should see: the bytes are in use now.
+        storedAt: Date.now(),
+      };
       transaction.objectStore(STORE).put(record);
       transaction.oncomplete = () => resolve(ok(undefined));
       transaction.onabort = () => {
@@ -159,6 +171,73 @@ export const indexedDbAssets: AssetBackend = {
           }),
         );
       };
+    });
+  },
+};
+
+/**
+ * Taking stock of the browser's own store, and clearing it out.
+ *
+ * Listing walks a cursor and keeps only each record's size, so counting a
+ * folder of photographs never holds more than one of them in memory.
+ */
+export const indexedDbShelf: AssetShelf = {
+  kind: 'local',
+
+  list: async (): Promise<Result<readonly ShelvedAsset[], StudioError>> => {
+    const db = await open();
+    if (!db.ok) return db;
+
+    return new Promise((resolve) => {
+      let transaction: IDBTransaction;
+      try {
+        transaction = db.value.transaction(STORE, 'readonly');
+      } catch (cause) {
+        resolve(err(unavailable(cause instanceof Error ? cause.message : '목록을 읽을 수 없습니다')));
+        return;
+      }
+
+      const found: ShelvedAsset[] = [];
+      const request = transaction.objectStore(STORE).openCursor();
+      request.onerror = () => resolve(err(unavailable(reasonOf(request.error, '목록을 읽지 못했습니다'))));
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (cursor === null) {
+          resolve(ok(found));
+          return;
+        }
+        const record = cursor.value as StoredRecord;
+        found.push({
+          key: record.key,
+          bytes: record.bytes.byteLength,
+          storedAt: typeof record.storedAt === 'number' ? record.storedAt : null,
+        });
+        cursor.continue();
+      };
+    });
+  },
+
+  remove: async (keys: readonly AssetKey[]): Promise<Result<number, StudioError>> => {
+    if (keys.length === 0) return ok(0);
+    const db = await open();
+    if (!db.ok) return db;
+
+    return new Promise((resolve) => {
+      let transaction: IDBTransaction;
+      try {
+        transaction = db.value.transaction(STORE, 'readwrite');
+      } catch (cause) {
+        resolve(err(unavailable(cause instanceof Error ? cause.message : '삭제를 시작할 수 없습니다')));
+        return;
+      }
+
+      // One transaction for the whole batch: either the sweep took the objects
+      // it listed or it took none of them, never an unrecorded half.
+      const store = transaction.objectStore(STORE);
+      for (const key of keys) store.delete(key);
+      transaction.oncomplete = () => resolve(ok(keys.length));
+      transaction.onabort = () =>
+        resolve(err(unavailable(reasonOf(transaction.error, '이미지를 지우지 못했습니다'))));
     });
   },
 };

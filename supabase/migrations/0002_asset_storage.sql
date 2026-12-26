@@ -76,10 +76,13 @@ create policy assets_delete_own on storage.objects
 --
 -- Orphans: deleting a design does not delete the objects it referred to, and
 -- the app does not reference-count them — the same photograph may well be in
--- another design, because the key is a content address. Reclaiming unused
--- objects needs a sweep that reads every one of a member's documents, which is
--- a server-side job and is not written yet. Until it is, a member's bucket
--- only grows.
+-- another design, because the key is a content address. They are reclaimed by
+-- a sweep instead (`application/assetSweep.ts`), which the member runs from
+-- "저장 공간" on the home screen: it reads every one of their documents, takes
+-- the union of the keys those name, and offers whatever this bucket holds
+-- beyond it. No policy here needs to change for that — listing and deleting
+-- are already what `assets_read_own` and `assets_delete_own` allow, and only
+-- within the member's own folder.
 --
 -- An admin can read every member's `designs` row (0001), but not their
 -- objects: no admin policy is granted here. Member management does not need

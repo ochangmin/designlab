@@ -1931,3 +1931,35 @@ h3 {
     padding-right: 16px;
   }
 }
+
+/* ────────────────────────────────────── reclaiming unused image bytes ── */
+
+.storage {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.storage__line {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+/* The sentence that says something is about to be destroyed reads as itself,
+   not as another line of explanation. */
+.storage__line--warn {
+  color: var(--ink);
+}
+
+.storage__actions {
+  display: flex;
+  gap: 8px;
+}

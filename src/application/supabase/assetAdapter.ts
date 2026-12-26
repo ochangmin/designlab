@@ -15,7 +15,7 @@
 import { mediaTypeOfKey, type AssetBytes, type AssetKey } from '../../domain/assetRefs.js';
 import type { StudioError } from '../../domain/errors.js';
 import { err, ok, type Result } from '../../domain/result.js';
-import type { AssetBackend } from '../assetStore.js';
+import type { AssetBackend, AssetShelf, ShelvedAsset } from '../assetStore.js';
 import { supabase } from './client.js';
 
 const BUCKET = 'assets';
@@ -118,3 +118,83 @@ export const sharedAssetBackend = (owner: string): AssetBackend => ({
     });
   },
 });
+
+/** Storage answers a listing a page at a time; this is how big a page is. */
+const PAGE = 100;
+
+/** `remove` takes a batch, and a very long one is refused by the service. */
+const BATCH = 100;
+
+const isShelvedRow = (row: unknown): row is { name: string; created_at?: string; metadata?: { size?: number } } =>
+  typeof row === 'object' && row !== null && typeof (row as { name?: unknown }).name === 'string';
+
+/**
+ * Taking stock of the member's own folder, and clearing it out.
+ *
+ * Both of these run under the policies from migration 0002 — a member sees
+ * and deletes the folder named after their own id and no other. Nothing here
+ * widens that; it only uses what reading and deleting already allowed.
+ */
+export const supabaseShelf: AssetShelf = {
+  kind: 'remote',
+
+  list: async (): Promise<Result<readonly ShelvedAsset[], StudioError>> => {
+    const client = supabase();
+    if (!client) return err({ kind: 'auth-not-configured' });
+    const { data: auth } = await client.auth.getUser();
+    const owner = auth.user?.id;
+    if (owner === undefined) return err({ kind: 'not-authenticated' });
+
+    const found: ShelvedAsset[] = [];
+    for (let offset = 0; ; offset += PAGE) {
+      const { data, error } = await client.storage
+        .from(BUCKET)
+        .list(owner, { limit: PAGE, offset, sortBy: { column: 'name', order: 'asc' } });
+      if (error) return err(unavailable(error.message));
+      const page = data ?? [];
+
+      for (const row of page) {
+        // A folder placeholder has no size and is not an object of ours.
+        if (!isShelvedRow(row) || row.metadata?.size === undefined) continue;
+        const storedAt = row.created_at === undefined ? Number.NaN : Date.parse(row.created_at);
+        found.push({
+          key: row.name,
+          bytes: row.metadata.size,
+          storedAt: Number.isNaN(storedAt) ? null : storedAt,
+        });
+      }
+
+      // A short page is the last one. A full page may be the last one too, in
+      // which case the next request simply comes back empty.
+      if (page.length < PAGE) break;
+    }
+    return ok(found);
+  },
+
+  remove: async (keys: readonly AssetKey[]): Promise<Result<number, StudioError>> => {
+    if (keys.length === 0) return ok(0);
+    const client = supabase();
+    if (!client) return err({ kind: 'auth-not-configured' });
+    const { data: auth } = await client.auth.getUser();
+    const owner = auth.user?.id;
+    if (owner === undefined) return err({ kind: 'not-authenticated' });
+
+    let removed = 0;
+    for (let at = 0; at < keys.length; at += BATCH) {
+      const batch = keys.slice(at, at + BATCH).map((key) => `${owner}/${key}`);
+      const { data, error } = await client.storage.from(BUCKET).remove(batch);
+      if (error) {
+        return err(
+          /policy|unauthor|forbidden/i.test(error.message)
+            ? { kind: 'permission-denied', action: '이미지 삭제' }
+            : unavailable(error.message),
+        );
+      }
+      // Partial progress is kept rather than discarded: the objects in the
+      // batches that succeeded really are gone, and saying otherwise would
+      // send the next sweep looking for them again.
+      removed += data?.length ?? batch.length;
+    }
+    return ok(removed);
+  },
+};

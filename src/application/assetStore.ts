@@ -42,6 +42,32 @@ export interface AssetBackend {
   get(key: AssetKey): Promise<Result<AssetBytes, StudioError>>;
 }
 
+/**
+ * One object as the store holds it, for taking stock rather than for drawing.
+ * The size is carried instead of the bytes so that counting a folder of
+ * photographs does not mean loading one.
+ */
+export interface ShelvedAsset {
+  readonly key: AssetKey;
+  readonly bytes: number;
+  /** When it was filed, or `null` when the store does not record that. */
+  readonly storedAt: number | null;
+}
+
+/**
+ * What a store that owns its bytes can tell you about them, and what it can
+ * throw away. Separate from `AssetBackend` because not every backend owns its
+ * bytes: the one behind a share link reads somebody else's folder, and a
+ * visitor has no business taking stock of it or deleting from it.
+ */
+export interface AssetShelf {
+  readonly kind: 'local' | 'remote';
+  /** Every object this store holds. Not paginated: the caller wants all of it. */
+  list(): Promise<Result<readonly ShelvedAsset[], StudioError>>;
+  /** Throw these away. Answers how many were actually removed. */
+  remove(keys: readonly AssetKey[]): Promise<Result<number, StudioError>>;
+}
+
 export interface AssetStore {
   readonly kind: 'local' | 'remote';
   /**

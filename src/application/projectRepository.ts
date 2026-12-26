@@ -148,3 +148,45 @@ export const lastOpenedId = (): DesignId | null => {
   if (!store.ok) return null;
   return store.value.getItem(LAST_OPENED_KEY);
 };
+
+/**
+ * Every design this browser actually holds, read from the design keys
+ * themselves rather than from the index.
+ *
+ * `listProjects` answers from `designlab:index:v1`, which is a convenience:
+ * it can be corrupt, and `readIndex` deliberately treats a corrupt one as an
+ * empty list so the app keeps working. That is the right call for showing a
+ * list, and the wrong one for deciding what to delete — an index that has
+ * lost its entries would make every stored image look unreferenced. So the
+ * sweep asks the documents.
+ */
+export const storedDesigns = (): Result<readonly Design[], StudioError> => {
+  const store = storage();
+  if (!store.ok) return store;
+
+  const prefix = DESIGN_KEY('');
+  const designs: Design[] = [];
+  for (let index = 0; index < store.value.length; index += 1) {
+    const key = store.value.key(index);
+    if (key === null || !key.startsWith(prefix)) continue;
+    const raw = store.value.getItem(key);
+    if (raw === null) continue;
+
+    let value: unknown;
+    try {
+      value = JSON.parse(raw);
+    } catch (cause) {
+      return err({
+        kind: 'document-malformed',
+        at: key,
+        detail: cause instanceof Error ? cause.message : 'JSON 구문 오류',
+      });
+    }
+    // A document that will not parse stops the caller rather than being
+    // skipped: skipping it would hide the images it refers to.
+    const design = parseDesign(value);
+    if (!design.ok) return design;
+    designs.push(design.value);
+  }
+  return ok(designs);
+};

@@ -57,6 +57,16 @@ export interface AssetMissing {
   readonly assetKey: string;
 }
 
+/**
+ * A sweep was asked to decide which stored images nothing refers to, and
+ * could not be sure. Deleting on an uncertain answer is how a reclaim turns
+ * into data loss, so the sweep stops and says what it could not establish.
+ */
+export interface SweepUnsafe {
+  readonly kind: 'sweep-unsafe';
+  readonly reason: string;
+}
+
 export interface ExportFailed {
   readonly kind: 'export-failed';
   readonly format: string;
@@ -154,6 +164,7 @@ export type StudioError =
   | AssetTooLarge
   | AssetUnreadable
   | AssetMissing
+  | SweepUnsafe
   | ExportFailed
   | EngineUnavailable
   | ImportFailed
@@ -196,6 +207,8 @@ export const describeError = (error: StudioError): string => {
       return `${error.fileName}을(를) 읽지 못했습니다: ${error.detail}`;
     case 'asset-missing':
       return `이미지 하나를 불러오지 못했습니다 (${error.assetKey.slice(0, 8)}). 다른 브라우저나 계정에서 올린 이미지일 수 있습니다.`;
+    case 'sweep-unsafe':
+      return `쓰지 않는 이미지를 안전하게 가려낼 수 없어 아무것도 지우지 않았습니다: ${error.reason}`;
     case 'export-failed':
       return `${error.format} 내보내기에 실패했습니다: ${error.detail}`;
     case 'engine-unavailable':
