@@ -1,4 +1,4 @@
-/** Thirty marketing arrangements: banners, link previews and thumbnails. */
+/** Thirty-five marketing arrangements: banners, link previews and thumbnails. */
 
 import { createShape } from '../../elements.js';
 import { page } from '../../templateBuilders.js';
@@ -600,6 +600,107 @@ export const MARKETING_LAYOUTS: readonly Layout[] = [
         body(t, '일', { x: t.u(14), y: t.u(56), width: t.u(46), height: t.u(7) }, t.u(2.8), { align: 'center', color: t.palette.ink }),
         display(t, '마음에 들지 않으면\n돌려드립니다', { x: t.u(72), y: t.u(28), width: t.u(90), height: t.u(24) }, t.u(7)),
         body(t, '이유는 묻지 않습니다. 버튼 한 번이면 됩니다.', { x: t.u(72), y: t.u(58), width: t.u(90), height: t.u(14) }, t.u(3.2)),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-download-app',
+    label: '앱 내려받기',
+    category: '마케팅',
+    ...BANNER,
+    themes: [['midnight', 'sans'], ['mint', 'serif']],
+    build: (t) => [
+      page('배너', t.palette.bg, [
+        display(t, '손안에서도 그대로', { x: t.u(14), y: t.u(26), width: t.u(160), height: t.u(22) }, t.u(11)),
+        body(t, '만들던 디자인이 기기 사이에서 이어집니다.', { x: t.u(14), y: t.u(58), width: t.u(160), height: t.u(10) }, t.u(3.6)),
+        ...button(t, 'App Store', { x: t.u(190), y: t.u(41), width: t.u(56), height: t.u(18) }, t.u(3.6)),
+        panel(t, { x: t.u(252), y: t.u(41), width: t.u(56), height: t.u(18) }, t.u(9), t.palette.surface),
+        label(t, 'Google Play', { x: t.u(252), y: t.u(46), width: t.u(56), height: t.u(8) }, t.u(3.6), { align: 'center' }),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-seasonal',
+    label: '시즌 인사',
+    category: '마케팅',
+    ...CARD,
+    themes: [['sunset', 'serif'], ['paper', 'sans']],
+    build: (t) => [
+      page('카드', t.palette.bg, [
+        blob(t, { x: t.u(132), y: t.u(-14), width: t.u(54), height: t.u(54) }, 0.3),
+        display(t, '올해도\n고마웠습니다', { x: t.u(14), y: t.u(20), width: t.u(110), height: t.u(28) }, t.u(9)),
+        rule(t, { x: t.u(14), y: t.u(56), width: t.u(30), height: t.u(0.3) }),
+        body(t, '12월 24일부터 29일까지 쉽니다. 주문은 받아 두었다가 30일부터 차례로 보내 드립니다.', { x: t.u(14), y: t.u(62), width: t.u(104), height: t.u(16) }, t.u(3) ),
+        label(t, '2027년에 뵙겠습니다', { x: t.u(14), y: t.u(82), width: t.u(104), height: t.u(8) }, t.u(3.4)),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-limited-stock',
+    label: '남은 수량',
+    category: '마케팅',
+    ...PORTRAIT,
+    themes: [['mono', 'sans'], ['sunset', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        display(t, '남은 수량', { x: t.u(9), y: t.u(12), width: t.u(80), height: t.u(14) }, t.u(7.5)),
+        ...[
+          { name: '머그 흑백', left: 12, total: 50 },
+          { name: '포스터 A2', left: 3, total: 40 },
+          { name: '노트 두 권', left: 28, total: 60 },
+        ].flatMap((item, index) => {
+          const y = t.u(38 + index * 24);
+          const low = item.left <= 5;
+          return [
+            label(t, item.name, { x: t.u(9), y, width: t.u(50), height: t.u(7) }, t.u(3.6)),
+            label(t, `${String(item.left)} / ${String(item.total)}`, { x: t.u(61), y, width: t.u(30), height: t.u(7) }, t.u(3.4), { align: 'right', color: low ? t.palette.accent : t.palette.inkSoft }),
+            panel(t, { x: t.u(9), y: y + t.u(10), width: t.u(82), height: t.u(4) }, t.u(2), t.palette.accentSoft),
+            panel(t, { x: t.u(9), y: y + t.u(10), width: t.u(82 * (item.left / item.total)), height: t.u(4) }, t.u(2), t.palette.accent),
+          ];
+        }),
+        body(t, '재입고는 1월 중순입니다.', { x: t.u(9), y: t.u(114), width: t.u(82), height: t.u(7) }, t.u(2.8)),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-partner-offer',
+    label: '제휴 혜택',
+    category: '마케팅',
+    ...OG_CARD,
+    themes: [['mint', 'sans'], ['midnight', 'serif']],
+    build: (t) => [
+      page('링크 카드', t.palette.bg, [
+        createShape('ellipse', { x: t.u(12), y: t.u(28), width: t.u(36), height: t.u(36) }, {
+          fill: { kind: 'solid', color: t.palette.accentSoft },
+          name: '로고 자리',
+        }),
+        createShape('ellipse', { x: t.u(44), y: t.u(28), width: t.u(36), height: t.u(36) }, {
+          fill: { kind: 'solid', color: t.palette.accent },
+          opacity: 0.9,
+          name: '로고 자리',
+        }),
+        display(t, '함께 쓰면\n두 달 무료', { x: t.u(94), y: t.u(24), width: t.u(88), height: t.u(28) }, t.u(9)),
+        body(t, '두 서비스를 모두 쓰시는 분께 드립니다. 어느 쪽에서 가입하셔도 됩니다.', { x: t.u(94), y: t.u(58), width: t.u(84), height: t.u(14) }, t.u(3.2)),
+        label(t, '12월 한정', { x: t.u(94), y: t.u(76), width: t.u(84), height: t.u(8) }, t.u(3.4), { color: t.palette.accent }),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-tutorial-thumb',
+    label: '강의 썸네일',
+    category: '마케팅',
+    ...THUMB,
+    themes: [['paper', 'serif'], ['mono', 'sans']],
+    build: (t) => [
+      page('썸네일', t.palette.bg, [
+        panel(t, { x: t.u(8), y: t.u(8), width: t.u(161), height: t.u(58) }, t.u(2), t.palette.accentSoft),
+        createShape('ellipse', { x: t.u(78), y: t.u(26), width: t.u(22), height: t.u(22) }, {
+          fill: { kind: 'solid', color: t.palette.accent },
+          name: '재생',
+        }),
+        label(t, '▶', { x: t.u(78), y: t.u(32), width: t.u(22), height: t.u(10) }, t.u(6), { align: 'center', color: t.palette.onAccent }),
+        display(t, '처음 열었을 때', { x: t.u(8), y: t.u(72), width: t.u(110), height: t.u(12) }, t.u(6.5)),
+        body(t, '1장 · 6분', { x: t.u(8), y: t.u(86), width: t.u(60), height: t.u(7) }, t.u(3)),
       ]),
     ],
   },

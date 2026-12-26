@@ -1,4 +1,4 @@
-/** Thirty social arrangements: square posts, stories and portrait feeds. */
+/** Thirty-five social arrangements: square posts, stories and portrait feeds. */
 
 import { createShape } from '../../elements.js';
 import { page } from '../../templateBuilders.js';
@@ -589,6 +589,96 @@ export const SOCIAL_LAYOUTS: readonly Layout[] = [
             label(t, text, { x: t.u(16), y: y + t.u(3.5), width: t.u(68), height: t.u(7) }, t.u(3.4), { align: 'center', color: index === 0 ? t.palette.onAccent : t.palette.ink }),
           ];
         }),
+      ]),
+    ],
+  },
+  {
+    id: 'social-giveaway',
+    label: '이벤트 응모',
+    category: '소셜',
+    ...SQUARE,
+    themes: [['sunset', 'sans'], ['mint', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        panel(t, { x: t.u(8), y: t.u(8), width: t.u(84), height: t.u(84) }, t.u(3), t.palette.surface),
+        eyebrow(t, 'giveaway', { x: t.u(12), y: t.u(16), width: t.u(76), height: t.u(6) }, t.u(2.8), { align: 'center' }),
+        display(t, '머그 다섯 분께', { x: t.u(12), y: t.u(24), width: t.u(76), height: t.u(14) }, t.u(8), { align: 'center' }),
+        rule(t, { x: t.u(30), y: t.u(46), width: t.u(40), height: t.u(0.3) }),
+        body(t, '1   이 글에 좋아요\n2   친구 한 명 태그\n3   프로필 팔로우', { x: t.u(12), y: t.u(54), width: t.u(76), height: t.u(24) }, t.u(3.4), { align: 'center', color: t.palette.ink }),
+        label(t, '12월 31일 발표', { x: t.u(12), y: t.u(82), width: t.u(76), height: t.u(7) }, t.u(3), { align: 'center' }),
+      ]),
+    ],
+  },
+  {
+    id: 'social-now-open',
+    label: '오픈 안내',
+    category: '소셜',
+    ...STORY,
+    themes: [['midnight', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('스토리', t.palette.bg, [
+        eyebrow(t, 'grand', { x: t.u(8), y: t.u(24), width: t.u(84), height: t.u(6) }, t.u(3), { align: 'center' }),
+        display(t, 'OPEN', { x: t.u(8), y: t.u(38), width: t.u(84), height: t.u(30) }, t.u(24), { align: 'center' }),
+        bar(t, { x: t.u(30), y: t.u(80), width: t.u(40), height: t.u(1) }),
+        display(t, '오늘부터\n문을 엽니다', { x: t.u(8), y: t.u(92), width: t.u(84), height: t.u(26) }, t.u(9), { align: 'center' }),
+        body(t, '매일 11시 — 20시\n성수동 작은 마당', { x: t.u(8), y: t.u(126), width: t.u(84), height: t.u(16) }, t.u(3.4), { align: 'center' }),
+      ]),
+    ],
+  },
+  {
+    id: 'social-progress',
+    label: '진행 상황',
+    category: '소셜',
+    ...PORTRAIT,
+    themes: [['mint', 'sans'], ['sunset', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        display(t, '목표까지', { x: t.u(9), y: t.u(12), width: t.u(80), height: t.u(14) }, t.u(7.5)),
+        display(t, '72%', { x: t.u(9), y: t.u(30), width: t.u(80), height: t.u(22) }, t.u(16), { color: t.palette.accent }),
+        panel(t, { x: t.u(8), y: t.u(58), width: t.u(84), height: t.u(6) }, t.u(3), t.palette.accentSoft),
+        panel(t, { x: t.u(8), y: t.u(58), width: t.u(60), height: t.u(6) }, t.u(3), t.palette.accent),
+        label(t, '1,440만원 / 2,000만원', { x: t.u(9), y: t.u(70), width: t.u(82), height: t.u(8) }, t.u(3.6)),
+        body(t, '남은 기간 12일', { x: t.u(9), y: t.u(80), width: t.u(82), height: t.u(7) }, t.u(3)),
+        label(t, '후원하기 → 프로필 링크', { x: t.u(9), y: t.u(110), width: t.u(82), height: t.u(8) }, t.u(3.2), { color: t.palette.accent }),
+      ]),
+    ],
+  },
+  {
+    id: 'social-new-member',
+    label: '새 식구',
+    category: '소셜',
+    ...SQUARE,
+    themes: [['paper', 'sans'], ['midnight', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        createShape('ellipse', { x: t.u(34), y: t.u(12), width: t.u(32), height: t.u(32) }, {
+          fill: { kind: 'solid', color: t.palette.accentSoft },
+          name: '사진',
+        }),
+        eyebrow(t, 'new', { x: t.u(8), y: t.u(50), width: t.u(84), height: t.u(5) }, t.u(2.6), { align: 'center' }),
+        display(t, '김민정', { x: t.u(8), y: t.u(58), width: t.u(84), height: t.u(14) }, t.u(9), { align: 'center' }),
+        body(t, '브랜드 디자인 · 2026년 12월 합류', { x: t.u(8), y: t.u(76), width: t.u(84), height: t.u(8) }, t.u(3.2), { align: 'center' }),
+        body(t, '“첫 주부터 템플릿을 세 배로 늘렸습니다.”', { x: t.u(8), y: t.u(86), width: t.u(84), height: t.u(8) }, t.u(2.8), { align: 'center' }),
+      ]),
+    ],
+  },
+  {
+    id: 'social-notice-strip',
+    label: '공지 띠',
+    category: '소셜',
+    ...PORTRAIT,
+    themes: [['mono', 'sans'], ['mint', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        createShape('rectangle', { x: 0, y: 0, width: t.u(100), height: t.u(14) }, {
+          fill: { kind: 'solid', color: t.palette.accent },
+          name: '공지 띠',
+        }),
+        label(t, '안내', { x: 0, y: t.u(4), width: t.u(100), height: t.u(7) }, t.u(3.6), { align: 'center', color: t.palette.onAccent }),
+        display(t, '연말 배송 마감', { x: t.u(9), y: t.u(26), width: t.u(80), height: t.u(14) }, t.u(8)),
+        rule(t, { x: t.u(9), y: t.u(48), width: t.u(82), height: t.u(0.3) }),
+        body(t, '12월 28일 오후 3시까지 주문하신 것까지 올해 안에 보내 드립니다. 그 뒤 주문은 1월 2일부터 차례대로 나갑니다.', { x: t.u(9), y: t.u(56), width: t.u(80), height: t.u(30) }, t.u(3.2)),
+        label(t, '12월 28일 오후 3시', { x: t.u(9), y: t.u(100), width: t.u(80), height: t.u(8) }, t.u(4), { color: t.palette.accent }),
       ]),
     ],
   },

@@ -1,4 +1,4 @@
-/** Thirty slide arrangements, all 1920 × 1080. */
+/** Thirty-five slide arrangements, all 1920 × 1080. */
 
 import { createShape } from '../../elements.js';
 import { page } from '../../templateBuilders.js';
@@ -671,6 +671,130 @@ export const PRESENTATION_LAYOUTS: readonly Layout[] = [
         panel(t, { x: t.u(11), y: t.u(58), width: t.u(72), height: t.u(30) }, t.u(2)),
         display(t, '여름의 기록', { x: t.u(17), y: t.u(64), width: t.u(60), height: t.u(10) }, t.u(6)),
         body(t, '2026년 7월, 성수동', { x: t.u(17), y: t.u(77), width: t.u(60), height: t.u(7) }, t.u(2.8)),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-org-chart',
+    label: '조직도',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['mono', 'sans'], ['midnight', 'serif']],
+    build: (t) => [
+      page('조직', t.palette.bg, [
+        display(t, '팀 구성', { x: t.u(11), y: t.u(12), width: t.u(100), height: t.u(12) }, t.u(6.5)),
+        panel(t, { x: t.u(71), y: t.u(32), width: t.u(36), height: t.u(14) }, t.u(2), t.palette.accent),
+        label(t, '대표', { x: t.u(71), y: t.u(36), width: t.u(36), height: t.u(7) }, t.u(3.6), { align: 'center', color: t.palette.onAccent }),
+        createShape('rectangle', { x: t.u(88.5), y: t.u(46), width: t.u(0.6), height: t.u(8) }, {
+          fill: { kind: 'solid', color: t.palette.accentSoft },
+          name: '연결선',
+        }),
+        createShape('rectangle', { x: t.u(29), y: t.u(54), width: t.u(119), height: t.u(0.6) }, {
+          fill: { kind: 'solid', color: t.palette.accentSoft },
+          name: '가로선',
+        }),
+        ...[
+          { x: 29, name: '디자인' },
+          { x: 70.5, name: '개발' },
+          { x: 112, name: '운영' },
+        ].flatMap((branch) => [
+          createShape('rectangle', { x: t.u(branch.x + 17.7), y: t.u(54), width: t.u(0.6), height: t.u(8) }, {
+            fill: { kind: 'solid', color: t.palette.accentSoft },
+            name: '연결선',
+          }),
+          panel(t, { x: t.u(branch.x), y: t.u(62), width: t.u(36), height: t.u(14) }, t.u(2)),
+          label(t, branch.name, { x: t.u(branch.x), y: t.u(66), width: t.u(36), height: t.u(7) }, t.u(3.4), { align: 'center' }),
+        ]),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-quote-portrait',
+    label: '인물 인용',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['paper', 'serif'], ['sunset', 'sans']],
+    build: (t) => [
+      page('인용', t.palette.bg, [
+        createShape('ellipse', { x: t.u(16), y: t.u(26), width: t.u(48), height: t.u(48) }, {
+          fill: { kind: 'solid', color: t.palette.accentSoft },
+          name: '사진 자리',
+        }),
+        display(t, '“빈 화면을 보는\n시간이 사라졌어요.”', { x: t.u(76), y: t.u(24), width: t.u(92), height: t.u(32) }, t.u(7.5)),
+        rule(t, { x: t.u(76), y: t.u(66), width: t.u(30), height: t.u(0.3) }),
+        label(t, '김민정 · 브랜드 디자이너', { x: t.u(76), y: t.u(72), width: t.u(90), height: t.u(8) }, t.u(3.4)),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-pricing',
+    label: '요금제 슬라이드',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['mint', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('요금제', t.palette.bg, [
+        display(t, '요금제', { x: t.u(11), y: t.u(10), width: t.u(100), height: t.u(11) }, t.u(6)),
+        ...[
+          { name: '혼자', price: '무료', note: '디자인 3개까지' },
+          { name: '한 사람', price: '9,000원', note: '무제한 · 모든 형식' },
+          { name: '팀', price: '29,000원', note: '함께 쓰기 · 브랜드 저장' },
+        ].flatMap((plan, index) => {
+          const x = t.u(11 + index * 53);
+          const strong = index === 1;
+          return [
+            panel(t, { x, y: t.u(28), width: t.u(49), height: t.u(58) }, t.u(2), strong ? t.palette.accent : t.palette.surface),
+            label(t, plan.name, { x: x + t.u(6), y: t.u(36), width: t.u(37), height: t.u(7) }, t.u(3.6), { color: strong ? t.palette.onAccent : t.palette.ink }),
+            display(t, plan.price, { x: x + t.u(6), y: t.u(46), width: t.u(37), height: t.u(14) }, t.u(7), { color: strong ? t.palette.onAccent : t.palette.ink }),
+            body(t, plan.note, { x: x + t.u(6), y: t.u(64), width: t.u(37), height: t.u(14) }, t.u(2.9), { color: strong ? t.palette.onAccent : t.palette.inkSoft }),
+          ];
+        }),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-code-sample',
+    label: '코드',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['midnight', 'sans'], ['mono', 'serif']],
+    build: (t) => [
+      page('코드', t.palette.bg, [
+        display(t, '이렇게 부릅니다', { x: t.u(11), y: t.u(12), width: t.u(110), height: t.u(12) }, t.u(6)),
+        panel(t, { x: t.u(11), y: t.u(32), width: t.u(155), height: t.u(50) }, t.u(2)),
+        body(t, 'const design = template.build();\nconst png = await exportRaster(design, {\n  scale: 2,\n});\nsave(png, design.title);', { x: t.u(18), y: t.u(38), width: t.u(141), height: t.u(40) }, t.u(3.2), { color: t.palette.ink }),
+        body(t, '템플릿은 함수 하나입니다. 부를 때마다 새 문서가 나오므로, 열어 둔 디자인과 섞이지 않습니다.', { x: t.u(11), y: t.u(86), width: t.u(140), height: t.u(8) }, t.u(2.8)),
+      ]),
+    ],
+  },
+  {
+    id: 'deck-agenda-progress',
+    label: '진행 간지',
+    category: '프레젠테이션',
+    ...SLIDE,
+    themes: [['sunset', 'sans'], ['mint', 'serif']],
+    build: (t) => [
+      page('간지', t.palette.bg, [
+        eyebrow(t, 'agenda', { x: t.u(11), y: t.u(16), width: t.u(60), height: t.u(5) }, t.u(2.4)),
+        ...[
+          '무엇을 만들었나',
+          '어디가 달라졌나',
+          '숫자로 보면',
+          '다음 분기',
+          '질문',
+        ].flatMap((item, index) => {
+          const y = t.u(26 + index * 13);
+          const current = index === 2;
+          return [
+            label(t, String(index + 1).padStart(2, '0'), { x: t.u(11), y, width: t.u(10), height: t.u(8) }, t.u(3.6), { color: current ? t.palette.accent : t.palette.inkSoft }),
+            display(t, item, { x: t.u(26), y: y - t.u(1), width: t.u(120), height: t.u(11) }, current ? t.u(7) : t.u(5), {
+              color: current ? t.palette.ink : t.palette.inkSoft,
+              ...(current ? {} : { opacity: 0.6 }),
+            }),
+          ];
+        }),
+        panel(t, { x: t.u(11), y: t.u(94), width: t.u(155), height: t.u(0.8) }, t.u(0.4), t.palette.accentSoft),
+        panel(t, { x: t.u(11), y: t.u(94), width: t.u(93), height: t.u(0.8) }, t.u(0.4), t.palette.accent),
       ]),
     ],
   },

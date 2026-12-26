@@ -1,4 +1,4 @@
-/** Thirty print arrangements: A4 sheets, posters, cards and tickets. */
+/** Thirty-five print arrangements: A4 sheets, posters, cards and tickets. */
 
 import { createShape } from '../../elements.js';
 import { page } from '../../templateBuilders.js';
@@ -15,6 +15,7 @@ const NAMETAG = { width: 1050, height: 750 };
 const VOUCHER = { width: 1800, height: 750 };
 const A4_LANDSCAPE = { width: 3508, height: 2480 };
 const RECEIPT = { width: 600, height: 1400 };
+const HANGER = { width: 1000, height: 2400 };
 
 /** A named item with its price, the unit a tariff sheet repeats. */
 const priced = (t: Theme, y: number, name: string, note: string, price: string): readonly DesignElement[] => [
@@ -657,6 +658,137 @@ export const PRINT_LAYOUTS: readonly Layout[] = [
         ),
         rule(t, { x: t.u(8), y: t.u(126), width: t.u(84), height: t.u(0.3) }),
         body(t, '12월 12일 — 28일 · 성수동 작은 마당', { x: t.u(8), y: t.u(132), width: t.u(84), height: t.u(7) }, t.u(3)),
+      ]),
+    ],
+  },
+  {
+    id: 'print-door-hanger',
+    label: '문고리 걸이',
+    category: '인쇄',
+    ...HANGER,
+    themes: [['midnight', 'sans'], ['sunset', 'serif']],
+    build: (t) => [
+      page('걸이', t.palette.bg, [
+        createShape('ellipse', { x: t.u(36), y: t.u(12), width: t.u(28), height: t.u(28) }, {
+          fill: { kind: 'solid', color: t.palette.accentSoft },
+          name: '구멍 자리',
+        }),
+        createShape('ellipse', { x: t.u(41), y: t.u(17), width: t.u(18), height: t.u(18) }, {
+          fill: { kind: 'solid', color: t.palette.surface },
+          name: '구멍',
+        }),
+        display(t, '방해하지\n마세요', { x: t.u(8), y: t.u(70), width: t.u(84), height: t.u(44) }, t.u(14), { align: 'center' }),
+        bar(t, { x: t.u(30), y: t.u(128), width: t.u(40), height: t.u(1) }),
+        body(t, '작업 중입니다.\n17시 이후에 다시 와 주세요.', { x: t.u(8), y: t.u(146), width: t.u(84), height: t.u(20) }, t.u(4) , { align: 'center' }),
+        label(t, '뒷면 · 들어오세요', { x: t.u(8), y: t.u(212), width: t.u(84), height: t.u(10) }, t.u(3.6), { align: 'center' }),
+      ]),
+    ],
+  },
+  {
+    id: 'print-folder-cover',
+    label: '서류 표지',
+    category: '인쇄',
+    ...A4,
+    themes: [['mono', 'sans'], ['midnight', 'serif']],
+    build: (t) => [
+      page('표지', t.palette.bg, [
+        createShape('rectangle', { x: 0, y: 0, width: t.u(100), height: t.u(30) }, {
+          fill: { kind: 'solid', color: t.palette.accent },
+          name: '머리띠',
+        }),
+        eyebrow(t, 'report', { x: t.u(10), y: t.u(13), width: t.u(60), height: t.u(5) }, t.u(2.6), { color: t.palette.onAccent }),
+        display(t, '2026년 12월\n운영 보고', { x: t.u(10), y: t.u(48), width: t.u(80), height: t.u(30) }, t.u(9)),
+        rule(t, { x: t.u(10), y: t.u(86), width: t.u(80), height: t.u(0.3) }),
+        label(t, '작성 · 김민정', { x: t.u(10), y: t.u(94), width: t.u(80), height: t.u(8) }, t.u(3.4)),
+        body(t, '성수동 작은 마당 · 2026. 12. 26.', { x: t.u(10), y: t.u(104), width: t.u(80), height: t.u(7) }, t.u(2.8)),
+      ]),
+    ],
+  },
+  {
+    id: 'print-survey-form',
+    label: '설문지',
+    category: '인쇄',
+    ...A4,
+    themes: [['paper', 'sans'], ['mint', 'serif']],
+    build: (t) => [
+      page('설문지', t.palette.bg, [
+        display(t, '짧은 설문', { x: t.u(10), y: t.u(10), width: t.u(70), height: t.u(14) }, t.u(8)),
+        body(t, '1분이면 됩니다. 떠오르는 대로 적어 주세요.', { x: t.u(10), y: t.u(26), width: t.u(80), height: t.u(7) }, t.u(2.6)),
+        ...[
+          '처음 열었을 때 무엇을 먼저 찾으셨나요?',
+          '고르는 데 걸린 시간은 어땠나요?',
+          '내보낸 파일은 쓸 만했나요?',
+          '다시 쓰실 것 같나요?',
+        ].flatMap((question, index) => {
+          const y = t.u(42 + index * 23);
+          return [
+            label(t, `${String(index + 1)}.  ${question}`, { x: t.u(10), y, width: t.u(80), height: t.u(7) }, t.u(3.2)),
+            ...[0, 1, 2, 3, 4].map((score) =>
+              createShape('ellipse', { x: t.u(12 + score * 9), y: y + t.u(9), width: t.u(6), height: t.u(6) }, {
+                fill: { kind: 'solid', color: t.palette.accentSoft },
+                name: '보기',
+              }),
+            ),
+            body(t, '전혀                                  매우', { x: t.u(12), y: y + t.u(16), width: t.u(50), height: t.u(5) }, t.u(2) ),
+          ];
+        }),
+        body(t, '고맙습니다. 적어 주신 것은 다음 버전에 반영합니다.', { x: t.u(10), y: t.u(131), width: t.u(80), height: t.u(6) }, t.u(2.4)),
+      ]),
+    ],
+  },
+  {
+    id: 'print-seating-chart',
+    label: '자리 배치',
+    category: '인쇄',
+    ...A4_LANDSCAPE,
+    themes: [['mint', 'sans'], ['mono', 'serif']],
+    build: (t) => [
+      page('배치도', t.palette.bg, [
+        display(t, '자리 배치', { x: t.u(6), y: t.u(8), width: t.u(70), height: t.u(12) }, t.u(7)),
+        ...Array.from({ length: 6 }, (_, index) => index).flatMap((index) => {
+          const x = t.u(14 + (index % 3) * 42);
+          const y = t.u(32 + Math.floor(index / 3) * 34);
+          return [
+            createShape('ellipse', { x, y, width: t.u(26), height: t.u(26) }, {
+              fill: { kind: 'solid', color: index === 0 ? t.palette.accent : t.palette.accentSoft },
+              name: '테이블',
+            }),
+            label(t, `T${String(index + 1)}`, { x, y: y + t.u(9), width: t.u(26), height: t.u(8) }, t.u(4), {
+              align: 'center',
+              color: index === 0 ? t.palette.onAccent : t.palette.ink,
+            }),
+          ];
+        }),
+        rule(t, { x: t.u(6), y: t.u(92), width: t.u(129), height: t.u(0.3) }),
+        body(t, '입구는 아래쪽 · T1이 주빈석', { x: t.u(6), y: t.u(94), width: t.u(129), height: t.u(6) }, t.u(2.6), { align: 'center' }),
+      ]),
+    ],
+  },
+  {
+    id: 'print-sticker-round',
+    label: '원형 스티커',
+    category: '인쇄',
+    ...A4,
+    themes: [['sunset', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('스티커', t.palette.bg, [
+        eyebrow(t, 'stickers', { x: t.u(10), y: t.u(8), width: t.u(60), height: t.u(5) }, t.u(2.2)),
+        ...['고맙습니다', '잘 다녀오세요', '조심히', '새로 나온 것', '하나 더', '또 만나요'].flatMap((text, index) => {
+          const x = t.u(10 + (index % 2) * 42);
+          const y = t.u(16 + Math.floor(index / 2) * 38);
+          const filled = index % 3 === 0;
+          return [
+            createShape('ellipse', { x, y, width: t.u(36), height: t.u(36) }, {
+              fill: { kind: 'solid', color: filled ? t.palette.accent : t.palette.accentSoft },
+              name: '스티커',
+            }),
+            label(t, text, { x, y: y + t.u(14), width: t.u(36), height: t.u(8) }, t.u(3.4), {
+              align: 'center',
+              color: filled ? t.palette.onAccent : t.palette.ink,
+            }),
+          ];
+        }),
+        body(t, '지름 95mm · 가위로 잘라 쓰세요', { x: t.u(10), y: t.u(131), width: t.u(80), height: t.u(6) }, t.u(2.4)),
       ]),
     ],
   },
