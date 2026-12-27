@@ -3,7 +3,9 @@
 import { useState, type ReactElement } from 'react';
 
 import { cssVars } from '../cssVars.js';
+import { AiPanel } from './panels/AiPanel.js';
 import { BackgroundPanel } from './panels/BackgroundPanel.js';
+import { BrandPanel } from './panels/BrandPanel.js';
 import { ElementsPanel } from './panels/ElementsPanel.js';
 import { GraphicsPanel } from './panels/GraphicsPanel.js';
 import { LayersPanel } from './panels/LayersPanel.js';
@@ -11,7 +13,16 @@ import { TemplatesPanel } from './panels/TemplatesPanel.js';
 import { TextPanel } from './panels/TextPanel.js';
 import { UploadsPanel } from './panels/UploadsPanel.js';
 
-type TabId = 'templates' | 'elements' | 'graphics' | 'text' | 'uploads' | 'background' | 'layers';
+type TabId =
+  | 'templates'
+  | 'elements'
+  | 'graphics'
+  | 'text'
+  | 'ai'
+  | 'uploads'
+  | 'brand'
+  | 'background'
+  | 'layers';
 
 interface Tab {
   readonly id: TabId;
@@ -24,7 +35,9 @@ const TABS: readonly Tab[] = [
   { id: 'elements', label: '요소', glyph: '◇' },
   { id: 'graphics', label: '그래픽', glyph: '✦' },
   { id: 'text', label: '텍스트', glyph: 'T' },
+  { id: 'ai', label: '문구', glyph: '✎' },
   { id: 'uploads', label: '업로드', glyph: '↑' },
+  { id: 'brand', label: '브랜드', glyph: '◆' },
   { id: 'background', label: '배경', glyph: '◧' },
   { id: 'layers', label: '레이어', glyph: '≡' },
 ];
@@ -39,8 +52,12 @@ const panelFor = (tab: TabId): ReactElement => {
       return <GraphicsPanel />;
     case 'text':
       return <TextPanel />;
+    case 'ai':
+      return <AiPanel />;
     case 'uploads':
       return <UploadsPanel />;
+    case 'brand':
+      return <BrandPanel />;
     case 'background':
       return <BackgroundPanel />;
     case 'layers':

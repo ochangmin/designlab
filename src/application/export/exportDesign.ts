@@ -14,6 +14,7 @@ import type { MeasureText } from '../../domain/textLayout.js';
 import { loadCraftEngine } from '../format/craftEngine.js';
 import { buildPptx } from './pptxWriter.js';
 import { renderPageToCanvas } from './rasterRenderer.js';
+import { exportMotion, type MotionOptions, type MotionProgress } from './videoExport.js';
 import { renderPageToSvg } from './svgRenderer.js';
 
 export type RasterFormat = 'png' | 'jpeg';
@@ -206,5 +207,25 @@ export const openPrintView = async (
       '</body></html>',
   );
   window_.document.close();
+  return ok(undefined);
+};
+
+/**
+ * A GIF or a video of the design's own motion.
+ *
+ * The frames and the encoding live in `videoExport.ts`; what belongs here is
+ * only the last step every other format already goes through — naming the file
+ * and handing it to the browser — so there is still one place that downloads.
+ */
+export const exportMotionFile = async (
+  design: Design,
+  pages: readonly Page[],
+  measure: MeasureText,
+  options: MotionOptions,
+  onProgress?: (progress: MotionProgress) => void,
+): Promise<Result<void, StudioError>> => {
+  const outcome = await exportMotion(design, pages, measure, options, onProgress);
+  if (!outcome.ok) return outcome;
+  triggerDownload(outcome.value.blob, `${safeFileName(design.name)}.${outcome.value.extension}`);
   return ok(undefined);
 };

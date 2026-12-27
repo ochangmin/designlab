@@ -28,6 +28,7 @@ export const page = (name: string, background: Paint, elements: readonly DesignE
   name,
   background,
   elements,
+  transition: 'fade',
 });
 
 export const design = (

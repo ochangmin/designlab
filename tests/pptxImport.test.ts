@@ -36,6 +36,7 @@ const slide = (shapes: unknown[], overrides: Record<string, unknown> = {}) => ({
   name: '',
   shapes,
   background: null,
+  transition: 'fade',
   hidden: false,
   ...overrides,
 });

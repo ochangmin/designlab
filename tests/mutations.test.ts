@@ -22,6 +22,7 @@ const makeDesign = (): Design => {
     id: 'pg1',
     name: 'p',
     background: { kind: 'solid', color: '#fff' },
+    transition: 'fade',
     elements: [a, b, c],
   };
   return {

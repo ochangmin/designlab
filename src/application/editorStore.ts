@@ -23,6 +23,9 @@ import type { Point } from '../domain/geometry.js';
 import { clamp, round } from '../domain/geometry.js';
 import { createId } from '../domain/ids.js';
 import type { SnapGuide } from '../domain/snapping.js';
+import type { ElementAnimation, PageTransition } from '../domain/animation.js';
+import { applyBrandKit, type BrandKit } from '../domain/brandKit.js';
+import { applyStyle, captureStyle, type ElementStyle } from '../domain/styleTransfer.js';
 import {
   addElements,
   addPage,
@@ -42,6 +45,7 @@ import {
   resizeDesign,
   selectionBounds,
   setPageBackground,
+  setPageTransition,
   setPalette,
   ungroupElements,
   updateElements,
@@ -70,6 +74,8 @@ export interface EditorState {
   readonly editingTextId: ElementId | null;
   readonly guides: readonly SnapGuide[];
   readonly clipboard: readonly DesignElement[];
+  /** The look picked up by "서식 복사", held until another is picked up. */
+  readonly styleClipboard: ElementStyle | null;
   readonly past: readonly Design[];
   readonly future: readonly Design[];
   readonly dirty: boolean;
@@ -105,6 +111,7 @@ export class EditorStore {
       editingTextId: null,
       guides: [],
       clipboard: [],
+      styleClipboard: null,
       past: [],
       future: [],
       dirty: false,
@@ -415,6 +422,72 @@ export class EditorStore {
     this.#commit(addElements(design, activePageId, copies), {
       selection: copies.map((element) => element.id),
     });
+  };
+
+  /**
+   * Picks up the look of the first selected element. One element's look is
+   * what a person means by "copy this style"; with several selected the first
+   * in z-order is the predictable choice, being the one they clicked first.
+   */
+  copyStyle = (): void => {
+    const [first] = this.selectedElements();
+    if (!first) return;
+    this.#set({ styleClipboard: captureStyle(first) });
+    this.notify('info', '서식을 복사했습니다. 다른 요소를 고르고 붙여넣으세요.');
+  };
+
+  pasteStyle = (): void => {
+    const style = this.#state.styleClipboard;
+    if (style === null) return;
+    const { design, activePageId, selection } = this.#state;
+    if (selection.length === 0) return;
+    this.#commit(
+      updateElements(design, activePageId, selection, (element) => applyStyle(element, style)),
+    );
+  };
+
+  // -------------------------------------------------------------- movement
+
+  setSelectionAnimation = (animation: ElementAnimation | null): void => {
+    const { design, activePageId, selection } = this.#state;
+    if (selection.length === 0) return;
+    this.#commit(updateElements(design, activePageId, selection, () => ({ animation })));
+  };
+
+  /**
+   * One animation across the selection, each element starting `step` later
+   * than the one before it in z-order. A staggered list is the single most
+   * common thing anyone wants and is tedious to set one element at a time.
+   */
+  staggerSelection = (animation: ElementAnimation, step: number): void => {
+    const { design, activePageId, selection } = this.#state;
+    const page = this.activePage();
+    if (!page || selection.length === 0) return;
+    const order = page.elements
+      .filter((element) => selection.includes(element.id))
+      .map((element) => element.id);
+    this.#commit(
+      updateElements(design, activePageId, selection, (element) => ({
+        animation: { ...animation, delay: order.indexOf(element.id) * step },
+      })),
+    );
+  };
+
+  setActivePageTransition = (transition: PageTransition): void => {
+    const { design, activePageId } = this.#state;
+    this.#commit(setPageTransition(design, activePageId, transition));
+  };
+
+  // ----------------------------------------------------------------- brand
+
+  /**
+   * The whole document re-themed, as one undo step. Applying a kit is a big
+   * change, so being able to take it back with one Ctrl+Z is what makes it
+   * safe to try.
+   */
+  applyKit = (kit: BrandKit): void => {
+    this.#commit(applyBrandKit(this.#state.design, kit));
+    this.notify('info', `${kit.name} 색과 글꼴을 적용했습니다.`);
   };
 
   reorderSelection = (intent: ReorderIntent): void => {

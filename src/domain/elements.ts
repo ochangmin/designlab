@@ -51,6 +51,7 @@ const base = (name: string, x: number, y: number, width: number, height: number)
   hidden: false,
   groupId: null,
   shadow: NO_SHADOW,
+  animation: null,
 });
 
 export const SHAPE_LABELS: Readonly<Record<ShapeKind, string>> = {

@@ -31,6 +31,7 @@ const designOf = (id: DesignId, name: string, src: string): Design => {
     id: `${id}-pg`,
     name: 'p',
     background: { kind: 'solid', color: '#fff' },
+    transition: 'fade',
     elements: [createImage(src, { x: 0, y: 0, width: 10, height: 10 })],
   };
   return {

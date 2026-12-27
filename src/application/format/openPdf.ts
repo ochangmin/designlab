@@ -113,6 +113,7 @@ export const openPdfFile = async (
         background: { kind: 'solid', color: '#ffffff' },
         // Placed at the document's size, not the page's: a document has one
         // page size, so an odd page out is fitted rather than cropping the view.
+        transition: 'fade',
         elements: [
           createImage(src, { x: 0, y: 0, width, height }, { name: `${index + 1}쪽`, fit: 'contain' }),
         ],

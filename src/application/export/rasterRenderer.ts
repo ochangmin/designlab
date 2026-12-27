@@ -8,6 +8,7 @@
  */
 
 import { paintToCss, type DesignElement, type Design, type ImageFilters, type Page, type Paint } from '../../domain/document.js';
+import { animationStateAt, STILL, timelineLength, type AnimationState } from '../../domain/animation.js';
 import { DEG } from '../../domain/geometry.js';
 import { isStrokeOnly, shapePath } from '../../domain/shapes.js';
 import { layoutText, toFontShorthand, type MeasureText } from '../../domain/textLayout.js';
@@ -26,6 +27,12 @@ export interface RenderOptions {
   readonly elements?: readonly DesignElement[];
   /** `false` leaves the canvas transparent, for a layer drawn over another. */
   readonly paintBackground?: boolean;
+  /**
+   * Where on the page's animation timeline to draw, in milliseconds. Absent
+   * means the settled design, which is what a still export wants; the video
+   * exporter walks it frame by frame.
+   */
+  readonly at?: number;
 }
 
 const loadImage = (src: string): Promise<HTMLImageElement | null> =>
@@ -118,12 +125,20 @@ const drawElement = (
   element: DesignElement,
   images: Map<string, HTMLImageElement>,
   measure: MeasureText,
+  motion: AnimationState = STILL,
 ): void => {
   if (element.hidden || element.opacity === 0) return;
+  if (motion.opacity === 0) return;
 
   context.save();
-  context.globalAlpha = element.opacity;
-  context.translate(element.x + element.width / 2, element.y + element.height / 2);
+  context.globalAlpha = element.opacity * motion.opacity;
+  // Motion is applied about the element's own centre, before its rotation, so
+  // a rotated element zooms in the direction it is already facing.
+  context.translate(
+    element.x + element.width / 2 + motion.dx,
+    element.y + element.height / 2 + motion.dy,
+  );
+  if (motion.scale !== 1) context.scale(motion.scale, motion.scale);
   context.rotate(element.rotation * DEG);
   context.translate(-element.width / 2, -element.height / 2);
 
@@ -222,6 +237,63 @@ const drawElement = (
   context.restore();
 };
 
+/**
+ * A page with its pictures already loaded, ready to be drawn again and again.
+ *
+ * Video export needs the same page at ninety different moments. Loading the
+ * images once and keeping one canvas is the difference between a usable export
+ * and a hundred decoded copies of the same photograph.
+ */
+export interface PagePainter {
+  /** Draws the whole page into `context`, at `at` milliseconds. */
+  readonly paint: (context: CanvasRenderingContext2D, at: number) => void;
+  /** How long the page runs, animation and hold together. */
+  readonly durationMs: number;
+}
+
+export const preparePage = async (
+  design: Design,
+  page: Page,
+  measure: MeasureText,
+  options: Omit<RenderOptions, 'scale' | 'at'> & { readonly scale?: number },
+): Promise<PagePainter> => {
+  const elements = options.elements ?? page.elements;
+  const images = await collectImages(elements);
+  const stage = { width: design.width, height: design.height };
+  const durationMs = timelineLength(elements.map((element) => element.animation));
+
+  return {
+    durationMs,
+    paint: (context, at) => {
+      if (options.flattenTo !== undefined) {
+        context.fillStyle = options.flattenTo;
+        context.fillRect(0, 0, design.width, design.height);
+      }
+
+      if (options.paintBackground !== false) {
+        const background = applyPaint(context, page.background, design.width, design.height);
+        if (background !== null) {
+          context.fillStyle = background;
+          context.fillRect(0, 0, design.width, design.height);
+        }
+      }
+
+      for (const element of elements) {
+        // A still render ignores motion entirely, so an exported PNG is the
+        // finished design and not its first frame.
+        const motion = Number.isFinite(at)
+          ? animationStateAt(element.animation, at, stage)
+          : STILL;
+        drawElement(context, element, images, measure, motion);
+        context.filter = 'none';
+        context.setLineDash([]);
+        context.shadowColor = 'transparent';
+        context.shadowBlur = 0;
+      }
+    },
+  };
+};
+
 export const renderPageToCanvas = async (
   design: Design,
   page: Page,
@@ -237,29 +309,8 @@ export const renderPageToCanvas = async (
   }
 
   context.scale(options.scale, options.scale);
-
-  if (options.flattenTo !== undefined) {
-    context.fillStyle = options.flattenTo;
-    context.fillRect(0, 0, design.width, design.height);
-  }
-
-  if (options.paintBackground !== false) {
-    const background = applyPaint(context, page.background, design.width, design.height);
-    if (background !== null) {
-      context.fillStyle = background;
-      context.fillRect(0, 0, design.width, design.height);
-    }
-  }
-
-  const elements = options.elements ?? page.elements;
-  const images = await collectImages(elements);
-  for (const element of elements) {
-    drawElement(context, element, images, measure);
-    context.filter = 'none';
-    context.setLineDash([]);
-    context.shadowColor = 'transparent';
-    context.shadowBlur = 0;
-  }
+  const painter = await preparePage(design, page, measure, options);
+  painter.paint(context, options.at ?? Number.POSITIVE_INFINITY);
 
   return ok(canvas);
 };

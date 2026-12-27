@@ -19,6 +19,7 @@ import type {
   PageId,
   Paint,
 } from './document.js';
+import type { PageTransition } from './animation.js';
 
 const touch = (design: Design, pages: readonly Page[]): Design => ({
   ...design,
@@ -273,6 +274,7 @@ export const createPage = (name: string, background: Paint): Page => ({
   name,
   background,
   elements: [],
+  transition: 'fade',
 });
 
 export const addPage = (design: Design, afterPageId: PageId | null): Design => {
@@ -293,6 +295,7 @@ export const duplicatePage = (design: Design, pageId: PageId): Design => {
     id: createId('pg'),
     name: `${source.name} 사본`,
     background: source.background,
+    transition: source.transition,
     elements: source.elements.map((element) => {
       const cloned = cloneElement(element);
       if (!cloned.groupId) return cloned;
@@ -326,6 +329,12 @@ export const movePage = (design: Design, pageId: PageId, direction: -1 | 1): Des
 
 export const setPageBackground = (design: Design, pageId: PageId, background: Paint): Design =>
   replacePage(design, pageId, (page) => ({ ...page, background }));
+
+export const setPageTransition = (
+  design: Design,
+  pageId: PageId,
+  transition: PageTransition,
+): Design => replacePage(design, pageId, (page) => ({ ...page, transition }));
 
 export const renamePage = (design: Design, pageId: PageId, name: string): Design =>
   replacePage(design, pageId, (page) => ({ ...page, name }));

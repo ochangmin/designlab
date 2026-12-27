@@ -456,6 +456,7 @@ export const designFromPresentation = (
       name: str(slide['name'], '') || `슬라이드 ${index + 1}`,
       background: background ?? { kind: 'solid', color: '#ffffff' },
       elements,
+      transition: 'fade',
     });
   }
 

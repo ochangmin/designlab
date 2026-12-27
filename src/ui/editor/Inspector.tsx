@@ -7,11 +7,20 @@
  * the inspector never invents a merged value that no element actually has.
  */
 
-import type { ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 
 import type { DesignElement, ImageFit, Paint, ShapeKind, TextAlign } from '../../domain/document.js';
 import { FONTS, weightsFor } from '../../domain/presets.js';
-import { ColorField, NumberField, PanelSection, Row, Segmented, Slider } from '../controls.js';
+import {
+  ANIMATION_LABELS,
+  DEFAULT_ANIMATION,
+  TRANSITION_LABELS,
+  type AnimationKind,
+  type PageTransition,
+} from '../../domain/animation.js';
+import { styleLabel } from '../../domain/styleTransfer.js';
+import { ColorField, Field, NumberField, PanelSection, Row, Segmented, Slider } from '../controls.js';
+import { MotionPreview } from './MotionPreview.js';
 import { useEditorState, useStore } from '../storeContext.js';
 
 const ALIGN_OPTIONS = [
@@ -342,6 +351,126 @@ const IconSection = ({ element }: { element: Extract<DesignElement, { type: 'ico
   );
 };
 
+const ANIMATION_KINDS: readonly AnimationKind[] = [
+  'fade',
+  'rise',
+  'drop',
+  'slide-left',
+  'slide-right',
+  'zoom',
+  'pop',
+];
+
+/**
+ * Motion for the selection.
+ *
+ * "없음" is a real choice rather than the absence of one, so turning an
+ * animation off is one click and does not require clearing two number fields.
+ */
+const MotionSection = ({
+  element,
+  count,
+}: {
+  readonly element: DesignElement;
+  readonly count: number;
+}): ReactElement => {
+  const store = useStore();
+  const [previewing, setPreviewing] = useState(false);
+  const animation = element.animation;
+
+  return (
+    <PanelSection title="움직임">
+      <Field label="등장">
+        <select
+          className="select"
+          value={animation?.kind ?? 'none'}
+          onChange={(event) => {
+            const value = event.target.value;
+            store.setSelectionAnimation(
+              value === 'none' ? null : { ...(animation ?? DEFAULT_ANIMATION), kind: value as AnimationKind },
+            );
+          }}
+        >
+          <option value="none">없음</option>
+          {ANIMATION_KINDS.map((kind) => (
+            <option key={kind} value={kind}>
+              {ANIMATION_LABELS[kind]}
+            </option>
+          ))}
+        </select>
+      </Field>
+
+      {animation && (
+        <>
+          <Row>
+            <NumberField
+              label="시작"
+              value={animation.delay}
+              min={0}
+              max={20000}
+              step={50}
+              suffix="ms"
+              onChange={(delay) => store.setSelectionAnimation({ ...animation, delay })}
+            />
+            <NumberField
+              label="길이"
+              value={animation.duration}
+              min={100}
+              max={8000}
+              step={50}
+              suffix="ms"
+              onChange={(duration) => store.setSelectionAnimation({ ...animation, duration })}
+            />
+          </Row>
+          {count > 1 && (
+            <button
+              type="button"
+              className="button"
+              onClick={() => store.staggerSelection(animation, 120)}
+            >
+              {count}개를 차례로 등장시키기
+            </button>
+          )}
+        </>
+      )}
+
+      <button type="button" className="button button--primary" onClick={() => setPreviewing(true)}>
+        재생해 보기
+      </button>
+      {previewing && <MotionPreview onClose={() => setPreviewing(false)} />}
+    </PanelSection>
+  );
+};
+
+/** Picking up and painting on a look, which has no home among the properties. */
+const StyleSection = (): ReactElement => {
+  const store = useStore();
+  const { styleClipboard } = useEditorState();
+
+  return (
+    <PanelSection title="서식">
+      <div className="button-row">
+        <button type="button" className="button" onClick={store.copyStyle}>
+          서식 복사
+        </button>
+        <button
+          type="button"
+          className="button"
+          disabled={styleClipboard === null}
+          onClick={store.pasteStyle}
+        >
+          서식 붙여넣기
+        </button>
+      </div>
+      <p className="panel-note">
+        {styleClipboard === null
+          ? '요소 하나의 색·글꼴·그림자를 복사해 다른 요소들에 한 번에 입힐 수 있습니다. (Ctrl+Alt+C / Ctrl+Alt+V)'
+          : `${styleLabel(styleClipboard)}을(를) 들고 있습니다. 대상을 고르고 붙여넣으세요.`}
+      </p>
+    </PanelSection>
+  );
+};
+
 const DocumentInspector = (): ReactElement => {
   const store = useStore();
   const { design, activePageId } = useEditorState();
@@ -371,6 +500,20 @@ const DocumentInspector = (): ReactElement => {
             palette={design.palette}
             onChange={(background) => store.setBackground(background)}
           />
+          <Field label="다음 페이지로 넘어갈 때">
+            <select
+              className="select"
+              value={page.transition}
+              onChange={(event) => store.setActivePageTransition(event.target.value as PageTransition)}
+            >
+              {(['none', 'fade', 'slide'] as const).map((kind) => (
+                <option key={kind} value={kind}>
+                  {TRANSITION_LABELS[kind]}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <p className="panel-note">GIF·영상으로 내보낼 때만 쓰입니다.</p>
         </PanelSection>
       )}
       <p className="panel-note">요소를 선택하면 속성이 여기에 표시됩니다.</p>
@@ -467,6 +610,9 @@ export const Inspector = (): ReactElement => {
           {primary.type === 'shape' && <ShapeSection element={primary} />}
           {primary.type === 'image' && <ImageSection element={primary} />}
           {primary.type === 'icon' && <IconSection element={primary} />}
+
+          <MotionSection element={primary} count={selection.length} />
+          <StyleSection />
 
           <PanelSection title="그림자">
             <button

@@ -7,6 +7,7 @@
  */
 
 import { err, ok, type Result } from './result.js';
+import type { AnimationKind, ElementAnimation, PageTransition } from './animation.js';
 import type { DocumentMalformed } from './errors.js';
 import { NEUTRAL_FILTERS, NO_SHADOW, NO_STROKE } from './elements.js';
 import {
@@ -107,6 +108,35 @@ const SHAPE_KINDS: readonly ShapeKind[] = [
 
 const ALIGNMENTS: readonly TextAlign[] = ['left', 'center', 'right'];
 
+const ANIMATION_KINDS: readonly AnimationKind[] = [
+  'fade',
+  'rise',
+  'drop',
+  'slide-left',
+  'slide-right',
+  'zoom',
+  'pop',
+];
+
+const TRANSITIONS: readonly PageTransition[] = ['none', 'fade', 'slide'];
+
+/** Absent or unrecognised motion is a still element, never a parse failure. */
+const parseAnimation = (value: unknown): ElementAnimation | null => {
+  if (!isRecord(value)) return null;
+  const kind = value['kind'];
+  if (typeof kind !== 'string' || !ANIMATION_KINDS.includes(kind as AnimationKind)) return null;
+  return {
+    kind: kind as AnimationKind,
+    delay: Math.max(0, num(value, 'delay', 0)),
+    duration: Math.max(1, num(value, 'duration', 600)),
+  };
+};
+
+const parseTransition = (value: unknown): PageTransition =>
+  typeof value === 'string' && TRANSITIONS.includes(value as PageTransition)
+    ? (value as PageTransition)
+    : 'fade';
+
 const parseElement = (value: unknown, at: string): Result<DesignElement, DocumentMalformed> => {
   if (!isRecord(value)) return fail(at, '요소가 객체가 아닙니다.');
   const id = str(value, 'id', '');
@@ -125,6 +155,7 @@ const parseElement = (value: unknown, at: string): Result<DesignElement, Documen
     hidden: bool(value, 'hidden', false),
     groupId: typeof value['groupId'] === 'string' ? value['groupId'] : null,
     shadow: parseShadow(value['shadow']),
+    animation: parseAnimation(value['animation']),
   };
 
   const type = value['type'];
@@ -210,6 +241,7 @@ const parsePage = (value: unknown, at: string): Result<Page, DocumentMalformed> 
     name: str(value, 'name', '페이지'),
     background: parsePaint(value['background'], { kind: 'solid', color: '#ffffff' }),
     elements,
+    transition: parseTransition(value['transition']),
   });
 };
 

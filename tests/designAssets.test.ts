@@ -29,6 +29,7 @@ const designWith = (...sources: readonly string[]): Design => {
     id: 'pg1',
     name: 'p',
     background: { kind: 'solid', color: '#fff' },
+    transition: 'fade',
     elements: [createShape('rectangle', rect), ...sources.map((src) => createImage(src, rect))],
   };
   return {

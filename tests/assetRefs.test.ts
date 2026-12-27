@@ -27,6 +27,7 @@ const designWith = (...sources: readonly string[]): Design => {
     id: 'pg1',
     name: 'p',
     background: { kind: 'solid', color: '#fff' },
+    transition: 'fade',
     elements: [
       createShape('rectangle', rect),
       ...sources.map((src) => createImage(src, rect)),
@@ -131,7 +132,7 @@ describe('rewriting a document', () => {
 
   it('leaves a page alone when only another page changes', () => {
     const design = designWith('one');
-    const second: Page = { id: 'pg2', name: 'q', background: { kind: 'none' }, elements: [] };
+    const second: Page = { id: 'pg2', name: 'q', background: { kind: 'none' }, elements: [], transition: 'fade' };
     const twoPages: Design = { ...design, pages: [...design.pages, second] };
     const next = mapImageSources(twoPages, (src) => `${src}!`);
     expect(next).not.toBe(twoPages);

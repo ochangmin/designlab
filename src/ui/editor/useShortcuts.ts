@@ -32,13 +32,19 @@ export const useShortcuts = (store: EditorStore): void => {
             store.redo();
             return;
           case 'c':
-            store.copySelection();
+            // Alt turns copy and paste into the style pair, which is what
+            // every other design tool binds them to.
+            event.preventDefault();
+            if (event.altKey) store.copyStyle();
+            else store.copySelection();
             return;
           case 'x':
             store.cutSelection();
             return;
           case 'v':
-            store.paste();
+            event.preventDefault();
+            if (event.altKey) store.pasteStyle();
+            else store.paste();
             return;
           case 'd':
             event.preventDefault();

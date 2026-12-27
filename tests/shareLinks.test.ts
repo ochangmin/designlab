@@ -25,6 +25,7 @@ const designWith = (elements: readonly DesignElement[]): Design => {
     id: 'pg1',
     name: '페이지 1',
     background: { kind: 'solid', color: '#ffffff' },
+    transition: 'fade',
     elements,
   };
   return {

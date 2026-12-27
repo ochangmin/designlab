@@ -8,12 +8,19 @@
  * same single sequence.
  */
 
+import type { ElementAnimation, PageTransition } from './animation.js';
+
 export type DesignId = string;
 export type PageId = string;
 export type ElementId = string;
 export type GroupId = string;
 
-export const SCHEMA_VERSION = 1;
+/**
+ * 2 added `animation` to every element and `transition` to every page. The
+ * parser defaults both, so a version-1 document loads unchanged; the number is
+ * bumped because the model grew, not because a migration is required.
+ */
+export const SCHEMA_VERSION = 2;
 
 export interface Shadow {
   readonly enabled: boolean;
@@ -58,6 +65,8 @@ export interface ElementBase {
   /** Members of one group share a `groupId`; `null` means ungrouped. */
   readonly groupId: GroupId | null;
   readonly shadow: Shadow;
+  /** How the element arrives when the page is played; `null` is still. */
+  readonly animation: ElementAnimation | null;
 }
 
 export type ShapeKind =
@@ -134,6 +143,8 @@ export interface Page {
   readonly background: Paint;
   /** Back to front. Index is z-order; nothing else encodes depth. */
   readonly elements: readonly DesignElement[];
+  /** How this page gives way to the next one in a video. */
+  readonly transition: PageTransition;
 }
 
 export interface Design {
