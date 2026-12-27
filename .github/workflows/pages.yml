@@ -59,6 +59,43 @@ jobs:
           path: engine/pkg
           if-no-files-found: error
 
+  # The app in a real browser. These cover what the unit tests cannot: the
+  # sweep that deletes images reads real IndexedDB and a real localStorage, and
+  # its one serious bug lived exactly there — every unit test passed while the
+  # browser handed it an empty list of documents. So unlike the engine job, a
+  # failure here holds the deploy even though the bundle built fine.
+  #
+  # It does not wait for the engine: nothing it covers touches the format
+  # bridge, so it starts at once and runs beside the build.
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      # Chromium only, and only the browser the config asks for: the suite
+      # tests this app's behaviour, not how it renders in three engines.
+      - name: Install the browser
+        run: npx playwright install chromium --with-deps
+
+      - name: Run the browser tests
+        run: npm run test:browser
+
+      # A failure here is about a page, so the trace is the evidence.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-test-traces
+          path: test-results
+          retention-days: 7
+
   build:
     needs: engine
     runs-on: ubuntu-latest
@@ -106,7 +143,7 @@ jobs:
           path: dist
 
   deploy:
-    needs: build
+    needs: [build, browser]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

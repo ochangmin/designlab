@@ -113,6 +113,14 @@ SVG 렌더러는 `<tspan>`으로 그립니다. 브라우저의 자동 줄바꿈�
 `allRemoteDocuments`는 짧은 페이지가 나올 때까지 받아옵니다. hydrate된 문서가 들어오면
 참조 자리에 blob URL이 있어 키가 보이지 않으므로, 그 역시 거부합니다.
 
+이 규칙이 지켜지는지는 `e2e/`가 브라우저에서 확인합니다. 여기 있는 것들은
+단위 테스트로는 닿을 수 없습니다 — 틀렸던 건 포트의 논리가 아니라 **브라우저가
+건네준 문서 목록**이었고, 그건 진짜 페이지가 진짜 저장소와 이야기할 때만
+드러납니다. 그래서 그 테스트들의 픽스처는 손으로 쓰지 않고 앱 자신의
+`createBlankDesign`·`createImage`·`saveProject`·`localAssets.keep`으로
+만듭니다. 손으로 쓴 픽스처는 필수 필드가 하나 늘면 썩고, 썩은 픽스처는
+깨진 것보다 나쁩니다: 앱이 결코 만들지 않을 문서를 상대로 통과하기 때문입니다.
+
 인증도 같은 모양입니다. `application/auth/authPort.ts`가 이 앱의 어휘로 계약을
 적고, `application/supabase/`만 SDK를 만집니다. 이 경계는 설명이 아니라 검사입니다
 — `tests/moduleBoundaries.test.ts`가 `@supabase/*` import가 그 디렉터리 밖에

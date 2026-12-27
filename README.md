@@ -17,6 +17,18 @@ npm run check      # 타입 검사 + 단위 테스트
 npm run build      # dist/ 로 정적 빌드
 ```
 
+브라우저에서 돌려봐야 하는 것들은 따로 있습니다. 처음 한 번만:
+
+```bash
+npx playwright install chromium
+npm run test:browser   # e2e/ — 실제 브라우저, 실제 IndexedDB
+```
+
+단위 테스트가 닿지 못하는 자리를 맡습니다. 이미지를 지우는 정리 기능이
+그렇습니다 — 단위 테스트는 전부 통과하는데 브라우저가 건네주는 문서 목록이
+비어 있던 적이 있어서, 쓰이고 있는 사진을 지울 뻔했습니다. CI에서도 돌고,
+여기서 실패하면 빌드가 멀쩡해도 **배포가 멈춥니다.**
+
 Node 22.19 이상이 필요합니다(`package.json#engines`). 런타임 의존성은
 React와 ReactDOM 둘뿐이며, 상태 관리·캔버스·아이콘 라이브러리는 쓰지 않습니다.
 

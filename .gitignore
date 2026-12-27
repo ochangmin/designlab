@@ -18,3 +18,7 @@ _source/
 engine/target/
 engine/pkg/
 public/engine/
+
+# Traces and reports from the browser tests: evidence of a run, not of a state.
+test-results
+playwright-report
