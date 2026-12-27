@@ -1,4 +1,4 @@
-/** Thirty-five social arrangements: square posts, stories and portrait feeds. */
+/** Forty social arrangements: square posts, stories and portrait feeds. */
 
 import { createShape } from '../../elements.js';
 import { page } from '../../templateBuilders.js';
@@ -679,6 +679,121 @@ export const SOCIAL_LAYOUTS: readonly Layout[] = [
         rule(t, { x: t.u(9), y: t.u(48), width: t.u(82), height: t.u(0.3) }),
         body(t, '12월 28일 오후 3시까지 주문하신 것까지 올해 안에 보내 드립니다. 그 뒤 주문은 1월 2일부터 차례대로 나갑니다.', { x: t.u(9), y: t.u(56), width: t.u(80), height: t.u(30) }, t.u(3.2)),
         label(t, '12월 28일 오후 3시', { x: t.u(9), y: t.u(100), width: t.u(80), height: t.u(8) }, t.u(4), { color: t.palette.accent }),
+      ]),
+    ],
+  },
+  {
+    id: 'social-price-drop',
+    label: '가격 인하',
+    category: '소셜',
+    ...SQUARE,
+    themes: [['sunset', 'sans'], ['midnight', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        eyebrow(t, 'price down', { x: t.u(9), y: t.u(15), width: t.u(82), height: t.u(5) }, t.u(2.6)),
+        display(t, '원두 1kg', { x: t.u(9), y: t.u(23), width: t.u(82), height: t.u(13) }, t.u(7.5)),
+        label(t, '38,000원', { x: t.u(9), y: t.u(41), width: t.u(34), height: t.u(8) }, t.u(4.6), { color: t.palette.inkSoft }),
+        bar(t, { x: t.u(9), y: t.u(44.2), width: t.u(24), height: t.u(0.7) }, t.palette.inkSoft),
+        display(t, '26,600원', { x: t.u(9), y: t.u(53), width: t.u(82), height: t.u(19) }, t.u(13), { color: t.palette.accent }),
+        panel(t, { x: t.u(9), y: t.u(77), width: t.u(30), height: t.u(10) }, t.u(5), t.palette.accent),
+        label(t, '30% 내림', { x: t.u(9), y: t.u(80), width: t.u(30), height: t.u(6) }, t.u(3.4), { align: 'center', color: t.palette.onAccent }),
+        body(t, '12월 31일까지, 남아 있는 동안만.', { x: t.u(43), y: t.u(79), width: t.u(48), height: t.u(8) }, t.u(3)),
+      ]),
+    ],
+  },
+  {
+    id: 'social-hours',
+    label: '영업 시간',
+    category: '소셜',
+    ...PORTRAIT,
+    themes: [['paper', 'serif'], ['mono', 'sans']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        eyebrow(t, 'hours', { x: t.u(9), y: t.u(13), width: t.u(82), height: t.u(5) }, t.u(2.6)),
+        display(t, '여는 시간', { x: t.u(9), y: t.u(20), width: t.u(82), height: t.u(14) }, t.u(9)),
+        rule(t, { x: t.u(9), y: t.u(40), width: t.u(82), height: t.u(0.3) }),
+        label(t, '월 — 금', { x: t.u(9), y: t.u(45), width: t.u(38), height: t.u(7) }, t.u(3.8)),
+        body(t, '08:00 — 20:00', { x: t.u(53), y: t.u(45), width: t.u(38), height: t.u(7) }, t.u(3.8), { align: 'right' }),
+        rule(t, { x: t.u(9), y: t.u(56), width: t.u(82), height: t.u(0.3) }),
+        label(t, '토요일', { x: t.u(9), y: t.u(61), width: t.u(38), height: t.u(7) }, t.u(3.8)),
+        body(t, '10:00 — 18:00', { x: t.u(53), y: t.u(61), width: t.u(38), height: t.u(7) }, t.u(3.8), { align: 'right' }),
+        rule(t, { x: t.u(9), y: t.u(72), width: t.u(82), height: t.u(0.3) }),
+        label(t, '일요일', { x: t.u(9), y: t.u(77), width: t.u(38), height: t.u(7) }, t.u(3.8)),
+        body(t, '쉽니다', { x: t.u(53), y: t.u(77), width: t.u(38), height: t.u(7) }, t.u(3.8), { align: 'right', color: t.palette.accent }),
+        rule(t, { x: t.u(9), y: t.u(88), width: t.u(82), height: t.u(0.3) }),
+        body(t, '마지막 주문은 닫기 30분 전까지 받습니다.', { x: t.u(9), y: t.u(95), width: t.u(82), height: t.u(8) }, t.u(3)),
+        label(t, '성수동 12길 4', { x: t.u(9), y: t.u(107), width: t.u(82), height: t.u(8) }, t.u(3.4), { color: t.palette.accent }),
+      ]),
+    ],
+  },
+  {
+    id: 'social-bubble-reply',
+    label: '답장 말풍선',
+    category: '소셜',
+    ...STORY,
+    themes: [['mint', 'sans'], ['midnight', 'serif']],
+    build: (t) => [
+      page('스토리', t.palette.bg, [
+        eyebrow(t, 'q & a', { x: t.u(8), y: t.u(26), width: t.u(84), height: t.u(6) }, t.u(3), { align: 'center' }),
+        display(t, '자주 묻는 것', { x: t.u(8), y: t.u(34), width: t.u(84), height: t.u(16) }, t.u(9), { align: 'center' }),
+        panel(t, { x: t.u(8), y: t.u(62), width: t.u(72), height: t.u(26) }, t.u(6), t.palette.accentSoft),
+        body(t, '배송은 얼마나 걸리나요?', { x: t.u(14), y: t.u(71), width: t.u(60), height: t.u(9) }, t.u(4), { color: t.palette.ink }),
+        panel(t, { x: t.u(20), y: t.u(94), width: t.u(72), height: t.u(42) }, t.u(6), t.palette.accent),
+        body(t, '주문하신 다음 날 보내 드리고, 보통 이틀 안에 받으십니다. 제주와 도서 지역은 하루가 더 걸립니다.', { x: t.u(26), y: t.u(102), width: t.u(60), height: t.u(28) }, t.u(3.6), { color: t.palette.onAccent }),
+        body(t, '더 궁금한 건 메시지로 보내 주세요', { x: t.u(8), y: t.u(146), width: t.u(84), height: t.u(8) }, t.u(3.2), { align: 'center' }),
+      ]),
+    ],
+  },
+  {
+    id: 'social-collage-three',
+    label: '사진 세 장',
+    category: '소셜',
+    ...SQUARE,
+    themes: [['mono', 'serif'], ['paper', 'sans']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        createShape('rectangle', { x: t.u(8), y: t.u(10), width: t.u(44), height: t.u(60) }, {
+          fill: { kind: 'solid', color: t.palette.accentSoft },
+          radius: t.u(2),
+          name: '사진 1',
+        }),
+        createShape('rectangle', { x: t.u(55), y: t.u(10), width: t.u(37), height: t.u(28.5) }, {
+          fill: { kind: 'solid', color: t.palette.accentSoft },
+          radius: t.u(2),
+          name: '사진 2',
+        }),
+        createShape('rectangle', { x: t.u(55), y: t.u(41.5), width: t.u(37), height: t.u(28.5) }, {
+          fill: { kind: 'solid', color: t.palette.accentSoft },
+          radius: t.u(2),
+          name: '사진 3',
+        }),
+        display(t, '이번 주 기록', { x: t.u(8), y: t.u(76), width: t.u(84), height: t.u(12) }, t.u(7)),
+        body(t, '사진 자리를 눌러 이미지를 올리면 모서리에 맞춰 들어갑니다.', { x: t.u(8), y: t.u(89), width: t.u(70), height: t.u(8) }, t.u(2.9)),
+      ]),
+    ],
+  },
+  {
+    id: 'social-bar-compare',
+    label: '막대 비교',
+    category: '소셜',
+    ...PORTRAIT,
+    themes: [['midnight', 'sans'], ['mint', 'serif']],
+    build: (t) => [
+      page('포스트', t.palette.bg, [
+        display(t, '무엇을 가장\n많이 골랐나', { x: t.u(9), y: t.u(13), width: t.u(80), height: t.u(24) }, t.u(8)),
+        label(t, '아메리카노', { x: t.u(9), y: t.u(45), width: t.u(50), height: t.u(6) }, t.u(3.2)),
+        label(t, '46%', { x: t.u(61), y: t.u(45), width: t.u(30), height: t.u(6) }, t.u(3.2), { align: 'right', color: t.palette.accent }),
+        panel(t, { x: t.u(9), y: t.u(53), width: t.u(82), height: t.u(4) }, t.u(2), t.palette.accentSoft),
+        panel(t, { x: t.u(9), y: t.u(53), width: t.u(38), height: t.u(4) }, t.u(2), t.palette.accent),
+        label(t, '카페 라떼', { x: t.u(9), y: t.u(64), width: t.u(50), height: t.u(6) }, t.u(3.2)),
+        label(t, '31%', { x: t.u(61), y: t.u(64), width: t.u(30), height: t.u(6) }, t.u(3.2), { align: 'right', color: t.palette.accent }),
+        panel(t, { x: t.u(9), y: t.u(72), width: t.u(82), height: t.u(4) }, t.u(2), t.palette.accentSoft),
+        panel(t, { x: t.u(9), y: t.u(72), width: t.u(25), height: t.u(4) }, t.u(2), t.palette.accent),
+        label(t, '콜드브루', { x: t.u(9), y: t.u(83), width: t.u(50), height: t.u(6) }, t.u(3.2)),
+        label(t, '23%', { x: t.u(61), y: t.u(83), width: t.u(30), height: t.u(6) }, t.u(3.2), { align: 'right', color: t.palette.accent }),
+        panel(t, { x: t.u(9), y: t.u(91), width: t.u(82), height: t.u(4) }, t.u(2), t.palette.accentSoft),
+        panel(t, { x: t.u(9), y: t.u(91), width: t.u(19), height: t.u(4) }, t.u(2), t.palette.accent),
+        body(t, '12월 한 달 동안 받은 주문 2,418건을 센 결과입니다.', { x: t.u(9), y: t.u(102), width: t.u(82), height: t.u(10) }, t.u(3)),
       ]),
     ],
   },

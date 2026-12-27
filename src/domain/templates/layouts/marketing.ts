@@ -1,4 +1,4 @@
-/** Thirty-five marketing arrangements: banners, link previews and thumbnails. */
+/** Forty marketing arrangements: banners, link previews and thumbnails. */
 
 import { createShape } from '../../elements.js';
 import { page } from '../../templateBuilders.js';
@@ -701,6 +701,100 @@ export const MARKETING_LAYOUTS: readonly Layout[] = [
         label(t, '▶', { x: t.u(78), y: t.u(32), width: t.u(22), height: t.u(10) }, t.u(6), { align: 'center', color: t.palette.onAccent }),
         display(t, '처음 열었을 때', { x: t.u(8), y: t.u(72), width: t.u(110), height: t.u(12) }, t.u(6.5)),
         body(t, '1장 · 6분', { x: t.u(8), y: t.u(86), width: t.u(60), height: t.u(7) }, t.u(3)),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-free-shipping',
+    label: '무료 배송',
+    category: '마케팅',
+    ...BANNER,
+    themes: [['mint', 'sans'], ['midnight', 'serif']],
+    build: (t) => [
+      page('배너', t.palette.bg, [
+        blob(t, { x: t.u(264), y: t.u(-30), width: t.u(100), height: t.u(100) }, 0.45),
+        eyebrow(t, 'free shipping', { x: t.u(8), y: t.u(20), width: t.u(120), height: t.u(8) }, t.u(3.4)),
+        display(t, '배송비 0원', { x: t.u(8), y: t.u(28), width: t.u(160), height: t.u(32) }, t.u(21)),
+        body(t, '3만원 이상 주문하시면 전국 어디나 무료로 보내 드립니다.', { x: t.u(8), y: t.u(68), width: t.u(150), height: t.u(14) }, t.u(4.4)),
+        ...button(t, '지금 담기', { x: t.u(196), y: t.u(32), width: t.u(62), height: t.u(18) }, t.u(5.4)),
+        label(t, '12월 31일까지', { x: t.u(196), y: t.u(57), width: t.u(62), height: t.u(9) }, t.u(3.6), { align: 'center' }),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-split-before-after',
+    label: '전후 비교',
+    category: '마케팅',
+    ...OG_CARD,
+    themes: [['mono', 'sans'], ['sunset', 'serif']],
+    build: (t) => [
+      page('링크 카드', t.palette.bg, [
+        display(t, '바꾸기 전과 바꾼 뒤', { x: t.u(10), y: t.u(6), width: t.u(170), height: t.u(12) }, t.u(7)),
+        panel(t, { x: t.u(10), y: t.u(24), width: t.u(80), height: t.u(60) }, t.u(3), t.palette.accentSoft),
+        label(t, '전', { x: t.u(18), y: t.u(31), width: t.u(64), height: t.u(8) }, t.u(4.4)),
+        body(t, '템플릿을 하나씩 손으로 고쳤습니다. 한 장에 20분, 열 장이면 하루가 갔습니다.', { x: t.u(18), y: t.u(44), width: t.u(64), height: t.u(32) }, t.u(3.6), { color: t.palette.ink }),
+        panel(t, { x: t.u(100), y: t.u(24), width: t.u(80), height: t.u(60) }, t.u(3), t.palette.accent),
+        label(t, '후', { x: t.u(108), y: t.u(31), width: t.u(64), height: t.u(8) }, t.u(4.4), { color: t.palette.onAccent }),
+        body(t, '브랜드 키트를 한 번 적용하면 열 장이 같은 색으로 맞춰집니다. 20분이면 끝납니다.', { x: t.u(108), y: t.u(44), width: t.u(64), height: t.u(32) }, t.u(3.6), { color: t.palette.onAccent }),
+        body(t, '같은 디자인, 같은 사람. 달라진 것은 순서뿐입니다.', { x: t.u(10), y: t.u(88), width: t.u(170), height: t.u(8) }, t.u(3.2)),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-event-recap',
+    label: '행사 결산',
+    category: '마케팅',
+    ...THUMB,
+    themes: [['midnight', 'sans'], ['paper', 'serif']],
+    build: (t) => [
+      page('섬네일', t.palette.bg, [
+        eyebrow(t, 'recap', { x: t.u(12), y: t.u(13), width: t.u(80), height: t.u(7) }, t.u(3.2)),
+        display(t, '지난 행사,\n숫자로 봅니다', { x: t.u(12), y: t.u(23), width: t.u(120), height: t.u(26) }, t.u(10)),
+        rule(t, { x: t.u(12), y: t.u(55), width: t.u(154), height: t.u(0.3) }),
+        display(t, '1,280', { x: t.u(12), y: t.u(62), width: t.u(48), height: t.u(14) }, t.u(10), { color: t.palette.accent }),
+        body(t, '찾아온 사람', { x: t.u(12), y: t.u(79), width: t.u(48), height: t.u(7) }, t.u(3.2)),
+        display(t, '36', { x: t.u(66), y: t.u(62), width: t.u(48), height: t.u(14) }, t.u(10), { color: t.palette.accent }),
+        body(t, '참여한 팀', { x: t.u(66), y: t.u(79), width: t.u(48), height: t.u(7) }, t.u(3.2)),
+        display(t, '9시간', { x: t.u(120), y: t.u(62), width: t.u(46), height: t.u(14) }, t.u(10), { color: t.palette.accent }),
+        body(t, '이어진 발표', { x: t.u(120), y: t.u(79), width: t.u(46), height: t.u(7) }, t.u(3.2)),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-trial-card',
+    label: '무료 체험',
+    category: '마케팅',
+    ...CARD,
+    themes: [['paper', 'sans'], ['mint', 'serif']],
+    build: (t) => [
+      page('카드', t.palette.bg, [
+        blob(t, { x: t.u(138), y: t.u(56), width: t.u(62), height: t.u(62) }, 0.4),
+        eyebrow(t, 'free trial', { x: t.u(10), y: t.u(14), width: t.u(90), height: t.u(7) }, t.u(3.2)),
+        display(t, '14일 무료', { x: t.u(10), y: t.u(24), width: t.u(120), height: t.u(22) }, t.u(13)),
+        body(t, '카드를 등록하지 않아도 시작할 수 있습니다. 마음에 들지 않으면 아무것도 하지 않으셔도 그대로 끝납니다.', { x: t.u(10), y: t.u(52), width: t.u(104), height: t.u(22) }, t.u(3.8)),
+        ...button(t, '체험 시작하기', { x: t.u(10), y: t.u(80), width: t.u(54), height: t.u(13) }, t.u(4.2)),
+        label(t, '설치 없이 바로', { x: t.u(70), y: t.u(83), width: t.u(50), height: t.u(8) }, t.u(3.4), { color: t.palette.accent }),
+      ]),
+    ],
+  },
+  {
+    id: 'mkt-vertical-offer',
+    label: '세로 광고',
+    category: '마케팅',
+    ...PORTRAIT,
+    themes: [['sunset', 'sans'], ['mono', 'serif']],
+    build: (t) => [
+      page('세로 광고', t.palette.bg, [
+        createShape('rectangle', { x: t.u(8), y: t.u(9), width: t.u(84), height: t.u(48) }, {
+          fill: { kind: 'solid', color: t.palette.accentSoft },
+          radius: t.u(3),
+          name: '제품 사진',
+        }),
+        eyebrow(t, 'new', { x: t.u(9), y: t.u(63), width: t.u(82), height: t.u(6) }, t.u(2.8)),
+        display(t, '한 손에 담기는\n에스프레소', { x: t.u(9), y: t.u(71), width: t.u(82), height: t.u(22) }, t.u(7.5)),
+        label(t, '49,000원', { x: t.u(9), y: t.u(96), width: t.u(44), height: t.u(8) }, t.u(5), { color: t.palette.accent }),
+        body(t, '무료 배송', { x: t.u(55), y: t.u(98), width: t.u(36), height: t.u(7) }, t.u(3.2), { align: 'right' }),
+        ...button(t, '사러 가기', { x: t.u(9), y: t.u(108), width: t.u(82), height: t.u(11) }, t.u(4)),
       ]),
     ],
   },
