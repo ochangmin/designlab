@@ -29,6 +29,16 @@ npm run test:browser   # e2e/ — 실제 브라우저, 실제 IndexedDB
 비어 있던 적이 있어서, 쓰이고 있는 사진을 지울 뻔했습니다. CI에서도 돌고,
 여기서 실패하면 빌드가 멀쩡해도 **배포가 멈춥니다.**
 
+계정과 이미지를 지키는 규칙은 SQL 안에 있고, SQL은 `tsc`도 `vitest`도 보지 못합니다.
+Docker가 있다면:
+
+```bash
+npm run test:policies   # supabase/tests/ — 진짜 Postgres에 마이그레이션을 올리고 정책을 깨뜨려 봅니다
+```
+
+타입 검사와 단위 테스트와 브라우저 테스트를 모두 통과한 마이그레이션이, 실제로 실행해
+보니 공유 링크를 한 건도 열지 못했습니다. 그 두 버그는 이 시험대로만 발견됐습니다.
+
 Node 22.19 이상이 필요합니다(`package.json#engines`). 런타임 의존성은
 React와 ReactDOM 둘뿐이며, 상태 관리·캔버스·아이콘 라이브러리는 쓰지 않습니다.
 

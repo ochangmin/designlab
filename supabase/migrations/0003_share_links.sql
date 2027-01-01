@@ -71,6 +71,14 @@ create policy designs_select_shared on public.designs
 -- does not make the member's other objects readable. Each object is admitted
 -- on its own, by name, because a design the member chose to publish refers to
 -- it. Withdrawing that design withdraws its images in the same statement.
+--
+-- `objects.name` is written out rather than left bare, and it has to be:
+-- `public.designs` has a `name` column of its own — the design's title — which
+-- shadows this table's inside the subquery. Bare, the rule would ask whether
+-- the folder of a design *called* "제목 없는 디자인" matches its owner's id, which is
+-- never true, and the policy would admit nothing at all. That fails closed
+-- rather than open, so the symptom is the one this file's header warns about:
+-- a share link showing grey placeholders where the photographs were.
 drop policy if exists assets_read_shared on storage.objects;
 create policy assets_read_shared on storage.objects
   for select to anon, authenticated
@@ -80,8 +88,8 @@ create policy assets_read_shared on storage.objects
       select 1
       from public.designs d
       where d.visibility = 'link'
-        and (storage.foldername(name))[1] = d.owner::text
-        and storage.filename(name) = any (d.asset_keys)
+        and (storage.foldername(objects.name))[1] = d.owner::text
+        and storage.filename(objects.name) = any (d.asset_keys)
     )
   );
 

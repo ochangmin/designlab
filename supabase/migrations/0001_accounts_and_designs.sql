@@ -163,21 +163,32 @@ create trigger profiles_guard_update
 
 alter table public.profiles enable row level security;
 
+-- Every policy here names `authenticated`, and that is load-bearing rather
+-- than decorative. A policy with no `to` clause applies to every role, `anon`
+-- included, and these ask `is_admin()` — a function `anon` is deliberately not
+-- granted execute on, three statements above. Postgres evaluates *every*
+-- permissive policy for a statement and ORs the results, so a policy a caller
+-- cannot even evaluate does not quietly contribute nothing: it fails the whole
+-- statement with "permission denied for function". Scoping the policy to the
+-- role it is about is what keeps that from happening, and it narrows nothing —
+-- each rule below already requires `auth.uid()`, which a signed-out caller
+-- does not have.
+
 drop policy if exists profiles_select_self on public.profiles;
 create policy profiles_select_self on public.profiles
-  for select using (id = auth.uid());
+  for select to authenticated using (id = auth.uid());
 
 drop policy if exists profiles_select_admin on public.profiles;
 create policy profiles_select_admin on public.profiles
-  for select using (public.is_admin());
+  for select to authenticated using (public.is_admin());
 
 drop policy if exists profiles_update_self on public.profiles;
 create policy profiles_update_self on public.profiles
-  for update using (id = auth.uid()) with check (id = auth.uid());
+  for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
 
 drop policy if exists profiles_update_admin on public.profiles;
 create policy profiles_update_admin on public.profiles
-  for update using (public.is_admin()) with check (public.is_admin());
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
 
 -- No insert or delete policy: rows arrive from the trigger above and leave
 -- when the auth user is deleted.
@@ -206,16 +217,22 @@ create index if not exists designs_owner_updated_idx
 alter table public.designs enable row level security;
 
 -- A suspended member keeps their designs and loses access to them.
+--
+-- `to authenticated` matters most on this table, because 0003 lets a signed-out
+-- visitor read a published row. Without the clause these two policies would be
+-- evaluated for that visitor as well, and `is_disabled()`/`is_admin()` would
+-- refuse to run for them — taking the share link down with it.
 drop policy if exists designs_owner_all on public.designs;
 create policy designs_owner_all on public.designs
   for all
+  to authenticated
   using (owner = auth.uid() and not public.is_disabled())
   with check (owner = auth.uid() and not public.is_disabled());
 
 -- Admins may read designs for support, and may not write them.
 drop policy if exists designs_select_admin on public.designs;
 create policy designs_select_admin on public.designs
-  for select using (public.is_admin());
+  for select to authenticated using (public.is_admin());
 
 -- ───────────────────────────────────────────────────────────── grants ──
 
