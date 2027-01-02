@@ -29,7 +29,7 @@ jobs:
       # wasm32-unknown-unknown; PdfCraft's renderer depends on it.
       RUSTFLAGS: --cfg getrandom_backend="wasm_js"
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -53,7 +53,7 @@ jobs:
       - name: Report the artifact size
         run: ls -la engine/pkg
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: craft-engine
           path: engine/pkg
@@ -70,9 +70,9 @@ jobs:
   browser:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -89,7 +89,7 @@ jobs:
         run: npm run test:browser
 
       # A failure here is about a page, so the trace is the evidence.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: browser-test-traces
@@ -100,16 +100,20 @@ jobs:
     needs: engine
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
 
-      # Absent when the engine job failed; the site is built without it.
+      # Absent when the engine job failed; the site is built without it. Since v8
+      # a digest mismatch fails the step rather than warning, and continue-on-error
+      # swallows that too, so a corrupted artifact is silently the same as a missing
+      # one. Nothing here reports it: the engine files missing from the deployed
+      # site is the only signal, so look for them after touching this.
       - name: Fetch the format engine
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           name: craft-engine
@@ -136,9 +140,9 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -150,4 +154,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
